@@ -15,7 +15,7 @@ function dressUp(chars, n) {
   return shuffle(CHARACTERS).slice(0, n).map((ch) => ({ ch, color: ch.color }));
 }
 
-// 공통 포맷 게임 화면: 설정 → 플레이 → 결과 (게임 5종 동일)
+// 공통 포맷 게임 화면: 설정 → 플레이 → 결과 (모든 게임 동일)
 const CoffeeGamePage = () => {
   const { gameId } = useParams();
   const game = COFFEE_GAMES[gameId];
@@ -244,7 +244,7 @@ const GameRunner = ({ gameId, game }) => {
           {names.length < MAX_PLAYERS && (
             <button onClick={addPlayer} style={addBtn}>+ 참가자 추가</button>
           )}
-          <p style={{ color: '#999', fontSize: 12, margin: '8px 0 0' }}>{MIN_PLAYERS}~{MAX_PLAYERS}명 · 5개 게임이 같은 명단을 써요 · 이름을 비우면 "참가자1" 형식으로 자동 입력돼요.</p>
+          <p style={{ color: '#999', fontSize: 12, margin: '8px 0 0' }}>{MIN_PLAYERS}~{MAX_PLAYERS}명 · {Object.keys(COFFEE_GAMES).length}개 게임이 같은 명단을 써요 · 이름을 비우면 "참가자1" 형식으로 자동 입력돼요.</p>
         </div>
 
         {game.options && (

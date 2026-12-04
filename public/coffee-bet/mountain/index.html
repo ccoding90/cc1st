@@ -167,7 +167,7 @@ tr.loser td { background: #FFEDE6; font-weight: 800; }
         </div>
       </div>
       <div class="names" id="names"></div>
-      <p class="hint">2~10명 · 5개 게임이 같은 명단을 써요 · 이름을 비우면 랜덤 별명이 붙어요.</p>
+      <p class="hint">2~10명 · 6개 게임이 같은 명단을 써요 · 이름을 비우면 랜덤 별명이 붙어요.</p>
     </div>
 
     <div class="card">
@@ -670,8 +670,8 @@ function aggregate(list, n) {
   const DEBUG = params.get('debug') === '1';
   const urlSeed = params.has('seed') ? (parseInt(params.get('seed'), 10) >>> 0) : null;
   const STORE_KEY = 'coffeeMountainRace';
-  const SHARED_KEY = 'coffeeBetPlayers'; // 커피내기 5종 공용 명단 (React 게임들과 같은 키)
-  const MUTED_KEY = 'coffeeBetMuted';    // 커피내기 5종 공용 소리 설정
+  const SHARED_KEY = 'coffeeBetPlayers'; // 커피내기 게임 공용 명단 (React 게임들과 같은 키)
+  const MUTED_KEY = 'coffeeBetMuted';    // 커피내기 게임 공용 소리 설정
   const MAX_NAME = 8;
   const COLORS = ['#E4572E', '#3B82F6', '#16A34A', '#D97706', '#9B5DE5', '#EC4899', '#0E9F9A', '#8B5E3C', '#64748B', '#65A30D'];
   const NICKS = ['산신령', '다람쥐', '곰돌이', '등산왕', '막걸리러버', '깔딱고개장인', '백패커', '컵라면', '청설모', '삼각김밥',

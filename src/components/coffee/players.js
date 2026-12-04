@@ -1,5 +1,5 @@
-// 커피내기 5종 공용 저장소 - 참가자 명단·소리 설정·게임 옵션
-// 산악 레이스(public/coffee-bet/mountain/index.html)도 같은 키를 읽고 씀
+// 커피내기 게임 공용 저장소 - 참가자 명단·소리 설정·게임 옵션
+// 산악 레이스·낚시왕(public/coffee-bet/*/index.html)도 같은 키를 읽고 씀
 import { MIN_PLAYERS, MAX_PLAYERS } from './games.js';
 
 const NAMES_KEY = 'coffeeBetPlayers';

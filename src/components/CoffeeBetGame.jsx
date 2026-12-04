@@ -4,7 +4,7 @@ import { COFFEE_GAMES, MIN_PLAYERS, MAX_PLAYERS, gameTitle } from './coffee/game
 import { pick } from './coffee/coffeeGames';
 import { loadNames } from './coffee/players';
 
-// 커피내기 게임 목록 - 5종 모두 같은 카드 포맷, 각 게임 페이지에서 공용 명단으로 설정 → 플레이 → 결과
+// 커피내기 게임 목록 - 모든 게임이 같은 카드 포맷, 각 게임 페이지에서 공용 명단으로 설정 → 플레이 → 결과
 const CoffeeBetGame = () => {
   const navigate = useNavigate();
   const names = loadNames().map((n) => n.trim()).filter(Boolean);
