@@ -1,0 +1,63 @@
+# CLAUDE.md — CCGG (cc1st.pages.dev)
+
+## 사이트 개요
+- **CCGG**: 무료 심리테스트 사이트 (MBTI, 연애·성격 테스트, 블로그, 게시판, 웹소설, 미니게임)
+- 주소: https://cc1st.pages.dev
+- 스택: React 19 + React Router 7 (SPA) · Vite 6 · Firebase Firestore · Kakao JS SDK
+- 과거 개발 환경: Firebase Studio (`.idx/`, `blueprint.md`는 그때의 흔적)
+
+## 배포 구조
+- `main` 브랜치에 push → **Cloudflare Pages가 자동 빌드·배포** (`npm run build` → `dist/`)
+- SPA 라우팅은 `public/_redirects` (`/* /index.html 200`)가 처리
+- `firebase.json`은 남아 있지만 Firebase Hosting은 쓰지 않음
+- 환경변수(`VITE_FIREBASE_*`, `VITE_KAKAO_JS_KEY`)는 Cloudflare Pages 설정에 있음. 로컬은 `.env.example`을 복사해 `.env`로 사용 (`.env`는 커밋 금지)
+
+## 로컬 실행
+```
+npm ci
+npm start          # http://localhost:5173
+npm run build      # 배포와 같은 빌드 확인
+```
+- `.env`가 없으면 Firestore 기능(게시판·웹소설·게임 랭킹)과 카카오 공유는 로컬에서 동작하지 않음. 테스트·커피내기 게임은 동작함
+
+## 폴더 구조
+| 위치 | 역할 |
+|---|---|
+| `index.html` | 진입점. 기본 SEO/OG 태그, **AdSense**, 카카오 SDK, JSON-LD |
+| `src/App.jsx` | 상단 메뉴, 전체 라우트, 푸터 |
+| `src/components/*Test.jsx` | 심리테스트 (테스트 1개 = 파일 1개) |
+| `src/components/ShareButtons.jsx` | 결과 공유 버튼 (카카오 / 링크 복사) |
+| `src/data/monthlyTests.js` | "이달의 테스트"(`/trending`, 메인) 목록 데이터 |
+| `src/components/TrendingTests.jsx` | 메인 화면 (`/` → `/trending`) |
+| `src/components/GameHub.jsx` 외 `*Game.jsx` | 게임 허브와 각 게임 |
+| `src/components/coffee/` | 커피내기 공통 로직 (`games.js`에 게임 등록) |
+| `src/components/stonemon/`, `threejo/` | 대형 게임 엔진 |
+| `src/firebase.js` | Firestore 초기화 |
+| `public/` | 정적 파일: `ads.txt`, `robots.txt`, `sitemap.xml`, `_redirects`, `coffee-bet/*/index.html`(단독 게임 페이지) |
+| `style.css` | 전역 스타일 (테스트 화면은 `.mbti-wrapper` 계열 클래스) |
+| `tools/stonemon/` | 스프라이트 제작용 Python 스크립트 (배포와 무관) |
+
+## 새 심리테스트 추가 방법
+1. 기존 테스트 하나(예: `DatingStyleTest.jsx`, `BoredomTest.jsx`)를 복사해 `src/components/<이름>Test.jsx` 생성
+   - 구조 유지: `QUESTIONS` 배열 → 결과 배열 → `started / currentQuestion / showResult` 상태로 시작→문항→결과
+   - `useEffect`에서 `document.title = '<테스트명> - <부제> | CCGG'`
+   - 결과 화면에 `<ShareButtons shareText=... shareUrl=... testTitle=... />`
+2. `src/App.jsx`에 import와 라우트 추가: `<Route path="/<slug>" element={<div className="mbti-wrapper"><새Test /></div>} />`
+3. `src/data/monthlyTests.js`의 해당 월(`'YYYY-MM'` 키, 없으면 맨 위에 새로 추가)에 카드 추가: `id, title, description, emoji, tags, path, isAvailable, isNew, searchRank`
+4. `public/sitemap.xml`에 새 URL 추가
+5. `npm start`로 문항 진행·결과·공유 버튼 확인, `npm run build` 통과 확인
+
+## 커피내기 게임 (/coffee-bet)
+- 목록: `CoffeeBetGame.jsx` → 개별: `/coffee-bet/:gameId` → `CoffeeGamePage.jsx` (설정 → 플레이 → 결과 공통 포맷)
+- React 캔버스 게임은 `src/components/coffee/games.js`의 `COFFEE_GAMES`에 등록 (`create(players, env, opts)` 규격)
+- 단독 HTML 게임은 `public/coffee-bet/<id>/index.html`로 만들고 `COFFEE_GAMES`에 `href`로 등록
+- 참가자 명단·음소거는 localStorage 공유 (`coffee/players.js`)
+- 모바일 한 손 조작 기준. 디자인 톤: 배경 `#fdfbf7`, 진한 갈색 `#3e2723`, Noto Sans KR
+
+## 작업 규칙
+- **기존 디자인과 톤 유지**: 새 화면은 비슷한 기존 화면을 복사해서 시작하고, 색·폰트·말투(친근한 존댓말, 이모지)를 맞출 것
+- **AdSense 코드는 삭제·이동 금지**: `index.html`의 `adsbygoogle.js` 스크립트, `google-adsense-account` 메타 태그, `public/ads.txt`. 광고를 추가·변경할 때는 먼저 제안하고 승인을 받을 것
+- **수정 후 로컬에서 동작 확인**: `npm start`로 바뀐 화면을 직접 확인하고 `npm run build`가 통과해야 완료
+- **commit 메시지는 한글로 짧게** (예: `연애 스타일 테스트 추가`)
+- **push는 사용자 승인 뒤에만**: commit까지는 해도 되지만, push하기 전에 변경 요약을 보여주고 승인을 받을 것 (push = 즉시 실서비스 배포)
+- `.env`, 비밀 키는 커밋하지 않음
