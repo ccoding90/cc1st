@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- 메인 페이지 -->
-  <url>
-    <loc>https://cc1st.pages.dev/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <!-- 이달의 테스트 허브 -->
+  <!-- 메인: 이달의 테스트 허브 ('/'는 여기로 이동하므로 sitemap에서 제외) -->
   <url>
     <loc>https://cc1st.pages.dev/trending</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-10-22</lastmod>
+    <priority>1.0</priority>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <!-- 10월 신규 테스트 -->
   <url>
@@ -31,6 +25,56 @@
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <lastmod>2026-10-22</lastmod>
+  </url>
+  <!-- 4~5월 테스트 (sitemap 누락분 추가) -->
+  <url>
+    <loc>https://cc1st.pages.dev/investment-type</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/gatsaeng-test</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/dating-style</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/travel-style</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/feelconomy-type</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/emotion-type</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <!-- 콘텐츠 (sitemap 누락분 추가) -->
+  <url>
+    <loc>https://cc1st.pages.dev/insight</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/novel</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <!-- 기존 테스트 -->
   <url>

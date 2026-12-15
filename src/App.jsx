@@ -1,5 +1,6 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, NavLink, Navigate, Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
+import { getPageMeta } from './data/seoMeta';
 import MbtiTest from './components/MbtiTest';
 import InquiryForm from './components/InquiryForm';
 import Board from './components/Board';
@@ -32,9 +33,33 @@ import NovelPage from './components/NovelPage';
 import AboutPage from './components/AboutPage';
 import PrivacyPolicy from './components/PrivacyPolicy';
 
+// 화면 이동 시 제목 · description · canonical · OG를 현재 페이지 정보로 갱신 (src/data/seoMeta.js)
+const setTag = (selector, attr, value) => {
+  const el = document.head.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+};
+
+const SeoManager = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const meta = getPageMeta(pathname);
+    if (!meta) return;
+    document.title = meta.title;
+    setTag('meta[name="description"]', 'content', meta.description);
+    setTag('link[rel="canonical"]', 'href', meta.url);
+    setTag('meta[property="og:url"]', 'content', meta.url);
+    setTag('meta[property="og:title"]', 'content', meta.title);
+    setTag('meta[property="og:description"]', 'content', meta.description);
+    setTag('meta[name="twitter:title"]', 'content', meta.title);
+    setTag('meta[name="twitter:description"]', 'content', meta.description);
+  }, [pathname]);
+  return null;
+};
+
 const App = () => {
   return (
     <Router>
+      <SeoManager />
       <div className="app-container">
         <nav className="navbar">
           <Link to="/" className="nav-brand" style={{ textDecoration: 'none' }}>CCGG</Link>

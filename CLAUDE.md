@@ -44,8 +44,15 @@ npm run build      # 배포와 같은 빌드 확인
    - 결과 화면에 `<ShareButtons shareText=... shareUrl=... testTitle=... />`
 2. `src/App.jsx`에 import와 라우트 추가: `<Route path="/<slug>" element={<div className="mbti-wrapper"><새Test /></div>} />`
 3. `src/data/monthlyTests.js`의 해당 월(`'YYYY-MM'` 키, 없으면 맨 위에 새로 추가)에 카드 추가: `id, title, description, emoji, tags, path, isAvailable, isNew, searchRank`
-4. `public/sitemap.xml`에 새 URL 추가
-5. `npm start`로 문항 진행·결과·공유 버튼 확인, `npm run build` 통과 확인
+4. `src/data/seoMeta.js`에 `'/<slug>': ['<제목> | CCGG', '<설명>']` 추가 (주소별 title·canonical·OG의 원본)
+5. `public/sitemap.xml`에 새 URL 추가
+6. `npm start`로 문항 진행·결과·공유 버튼 확인, `npm run build` 통과 확인
+
+## SEO 구조
+- `src/data/seoMeta.js`: 페이지별 title·description 목록
+- 빌드 시 `vite.config.js`의 `seoPages` 플러그인이 `dist/<경로>.html`을 만들어 canonical·OG 태그를 페이지별로 넣음 (Cloudflare Pages가 `/mbti` 요청에 `mbti.html`을 응답)
+- 화면 이동 시 `App.jsx`의 `SeoManager`가 같은 값으로 제목·메타를 갱신
+- 공유 이미지: `public/og-image.png` (원본 `tools/og-image/og-image.html`)
 
 ## 커피내기 게임 (/coffee-bet)
 - 목록: `CoffeeBetGame.jsx` → 개별: `/coffee-bet/:gameId` → `CoffeeGamePage.jsx` (설정 → 플레이 → 결과 공통 포맷)
