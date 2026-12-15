@@ -218,7 +218,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
         <button type="button" id="shuffleBtn">🔀 순서 섞기</button>
         <button type="button" id="clearBtn">🗑 전체 삭제</button>
       </div>
-      <p class="hint" id="nameHint">2~10명 · 6개 게임이 같은 명단을 써요 · 이름은 최대 8자 · Enter로 바로 추가</p>
+      <p class="hint" id="nameHint">2~10명 · 7개 게임이 같은 명단을 써요 · 이름은 최대 8자 · Enter로 바로 추가</p>
     </div>
 
     <div class="card">
@@ -852,7 +852,7 @@ if (typeof module !== 'undefined') module.exports = { createFishingGame, SPECIES
   }
   function hint(text, warn) {
     const h = $('nameHint');
-    h.textContent = text || '2~10명 · 6개 게임이 같은 명단을 써요 · 이름은 최대 8자 · Enter로 바로 추가';
+    h.textContent = text || '2~10명 · 7개 게임이 같은 명단을 써요 · 이름은 최대 8자 · Enter로 바로 추가';
     h.classList.toggle('warn', !!warn);
   }
   function addNames(raw) {

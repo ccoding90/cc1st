@@ -1,4 +1,4 @@
-// 커피내기 게임 6종 공통 목록 (/coffee-bet/:gameId)
+// 커피내기 게임 7종 공통 목록 (/coffee-bet/:gameId)
 // 모든 게임이 같은 포맷: 설정(참가자 2~10명·옵션·규칙) → 플레이(배속·결과 바로보기·실시간 현황·중계) → 결과(전체 순위·커피 당첨자)
 // 캔버스 게임: create(players, env, opts) => { update(dt), draw(ctx, t), standings() } — env 규격은 coffeeGames.js 상단 참고
 import { W, H, BOMB_TIMES, timeLabel, createBombGame, createLadderGame, createBridgeGame } from './coffeeGames.js';
@@ -93,6 +93,14 @@ export const COFFEE_GAMES = {
     duration: '30·60·90초',
     // 단독 정적 페이지(public/coffee-bet/fishing/index.html) — 공용 명단·소리 설정 키를 같이 씀
     href: '/coffee-bet/fishing/',
+  },
+  stairs: {
+    emoji: '🏢',
+    title: '엘베 고장! 계단 퇴근 레이스',
+    desc: '10~100층 랜덤 빌딩에서 계단으로 탈출하라! 가장 늦게 1층에 도착하는 사람이 커피',
+    duration: '약 40~60초',
+    // 단독 정적 페이지(public/coffee-bet/stairs/index.html) — 공용 명단·소리 설정 키를 같이 씀
+    href: '/coffee-bet/stairs/',
   },
 };
 
