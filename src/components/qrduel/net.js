@@ -21,15 +21,24 @@ export const saveNick = (n) => { try { localStorage.setItem(NICK_KEY, n); } catc
 
 export const normalizeCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 
+// 방장 열쇠: 방을 만든 기기에만 저장. 열쇠가 없으면 방장 주소로 들어와도 참가자 화면으로
+const hostKeyName = (code) => `qrduelHost_${code}`;
+export function isRoomHost(code, room) {
+  if (!room || !room.hostKey) return false;
+  try { return localStorage.getItem(hostKeyName(code)) === room.hostKey; } catch (e) { return false; }
+}
+
 export async function createRoom(roster) {
   for (let i = 0; i < 12; i++) {
     const code = Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
     const snap = await getDoc(roomRef(code));
     if (snap.exists()) continue;
+    const hostKey = `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
     await setDoc(roomRef(code), {
       status: 'lobby', choice: 'random', game: null, round: 0, seed: 0,
-      participants: [], roster, result: null, createdAt: serverTimestamp(),
+      participants: [], roster, result: null, hostKey, createdAt: serverTimestamp(),
     });
+    try { localStorage.setItem(hostKeyName(code), hostKey); } catch (e) { /* ignore */ }
     return code;
   }
   throw new Error('방 코드를 만들지 못했어요. 다시 시도해 주세요.');

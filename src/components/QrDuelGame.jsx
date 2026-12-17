@@ -17,7 +17,7 @@ export default function QrDuelGame() {
   const room = normalizeCode(params.get('room'));
 
   let body;
-  if (host.length === 4) body = <Host key={host} code={host} />;
+  if (host.length === 4) body = <Host key={host} code={host} onNotHost={() => setParams({ room: host }, { replace: true })} />;
   else if (room.length === 4) body = <Player key={room} code={room} />;
   else body = <Landing onHost={(code) => setParams({ host: code }, { replace: true })} onJoin={(code) => setParams({ room: code })} />;
   return <><style>{keyframes}</style>{body}</>;

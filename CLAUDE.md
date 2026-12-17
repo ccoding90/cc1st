@@ -65,6 +65,7 @@ npm run build      # 배포와 같은 빌드 확인
 - `QrDuelGame.jsx`: `?host=코드` → 호스트(PC 전광판, `qrduel/Host.jsx`), `?room=코드` → 참가자 폰(`qrduel/Player.jsx`), 없으면 방 만들기·코드 입력
 - 실시간 통신은 Firestore `qrduel_rooms/{코드}`(호스트만 씀) + `players/{id}`(참가자가 자기 문서만 씀). 결과 판정은 호스트가 한 번 계산해 저장
 - 미니게임 10종 규칙·판정·문제 생성(시드)은 `qrduel/logic.js`, 폰 화면은 `qrduel/MiniPlay.jsx`(3종)·`MiniGames2.jsx`(7종). 문제·배치는 같은 seed라 전원 동일
+- 방장 권한: 방을 만든 기기의 localStorage에만 방장 열쇠(`hostKey`)가 있음. 열쇠 없는 기기가 `?host=` 주소로 오면 참가자 화면으로 전환 (시작·결과 확정은 방장만)
 - 방장도 호스트 화면에서 "🙋 나도 참가"로 같은 기기에서 함께 플레이 가능 (게임 중엔 폰 화면, 끝나면 전광판으로 복귀)
 - 로컬 테스트: Firestore 에뮬레이터(`firebase emulators:start --only firestore`) + `.env`에 `VITE_FIRESTORE_EMULATOR=127.0.0.1:8080`
 

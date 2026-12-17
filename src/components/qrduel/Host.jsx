@@ -6,7 +6,7 @@ import {
   MINI_GAMES, MINI_IDS, MIN_PLAYERS, MAX_PLAYERS, INTRO_MS, COUNTDOWN_MS, PLAY_MS, HOST_DEADLINE_MS,
   newSeed, pickMini, rankPlayers, formatScore, detailScore,
 } from './logic';
-import { watchRoom, watchPlayers, updateRoom, removePlayer, joinRoom, reportLive, reportFinal, myPlayerId, NAME_MAX, loadNick, saveNick } from './net';
+import { isRoomHost, watchRoom, watchPlayers, updateRoom, removePlayer, joinRoom, reportLive, reportFinal, myPlayerId, NAME_MAX, loadNick, saveNick } from './net';
 import MiniPlay from './MiniPlay';
 import { RankingList } from './Player';
 import {
@@ -21,7 +21,7 @@ const CHOICES = [
 const RUNNERS = ['🏃', '🏃‍♀️', '🧑‍🦽', '🐢', '🐇', '🦖', '🐕', '🐈', '🚴', '🛼'];
 const PLAY_END = INTRO_MS + COUNTDOWN_MS + PLAY_MS;
 
-export default function Host({ code }) {
+export default function Host({ code, onNotHost }) {
   const [room, setRoom] = useState(undefined);
   const [players, setPlayers] = useState([]);
   const [error, setError] = useState('');
@@ -82,7 +82,7 @@ export default function Host({ code }) {
   const allDone = playing && records.length > 0 && records.every((r) => r.done);
 
   const finalize = () => {
-    if (!playing || finalized.current === room.round) return;
+    if (!playing || finalized.current === room.round || !isRoomHost(code, room)) return;
     finalized.current = room.round;
     const ranking = rankPlayers(room.game, records, room.seed).map(({ id, name, done, score, miss, times }) => ({
       id, name, done, score, miss, times,
@@ -117,6 +117,11 @@ export default function Host({ code }) {
   );
 
   if (room === undefined) return <div style={containerStyle}>{header}<p style={{ color: C.soft }}>방을 여는 중… 📡</p>{error && <div style={errorBox}>⚠️ {error}</div>}</div>;
+  // 방장 기기가 아니면(방장 주소를 공유받은 경우 등) 참가자 화면으로 전환
+  if (room && !isRoomHost(code, room)) {
+    setTimeout(() => onNotHost?.(), 0);
+    return <div style={containerStyle}>{header}<p style={{ color: C.soft }}>참가자 화면으로 이동하는 중… 📲</p></div>;
+  }
   if (room === null) {
     return (
       <div style={containerStyle}>
