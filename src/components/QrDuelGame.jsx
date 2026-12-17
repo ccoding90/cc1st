@@ -6,7 +6,6 @@ import Host from './qrduel/Host';
 import Player from './qrduel/Player';
 import { createRoom, normalizeCode } from './qrduel/net';
 import { MINI_GAMES, MIN_PLAYERS, MAX_PLAYERS } from './qrduel/logic';
-import { loadNames } from './coffee/players';
 import {
   C, keyframes, containerStyle, topBar, backLink, topTitle, heroCard, cardStyle, sectionTitle, chipRow, infoChip,
   primaryBtn, pillBtn, pillActive, inputStyle, errorBox,
@@ -33,7 +32,10 @@ function Landing({ onHost, onJoin }) {
     setBusy(true);
     setError('');
     try {
-      const names = loadNames().map((n) => n.trim()).filter(Boolean);
+      // 커피내기 명단을 직접 저장해 둔 경우에만 '빠른 선택'으로 보여줌 (기본 예시 이름은 제외)
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('coffeeBetPlayers')); } catch (err) { saved = null; }
+      const names = Array.isArray(saved) ? saved.map((n) => String(n).trim()).filter(Boolean).slice(0, 10) : [];
       onHost(await createRoom(names));
     } catch (e) {
       setError(`방 만들기 실패: ${e.code || e.message}`);
@@ -50,7 +52,7 @@ function Landing({ onHost, onJoin }) {
       <div style={heroCard}>
         <div style={{ fontSize: 44, lineHeight: 1 }} aria-hidden="true">📱☕</div>
         <p style={{ margin: '10px 0 6px', color: C.mid, fontWeight: 700, wordBreak: 'keep-all', lineHeight: 1.5 }}>
-          QR코드로 각자 폰에서 접속! 30초 랜덤 미니게임으로 실력 승부, 꼴찌가 커피
+          QR코드로 각자 폰에서 접속! 10종 랜덤 미니게임으로 실력 승부, 꼴찌가 커피
         </p>
         <div style={chipRow}>
           <span style={infoChip}>👥 {MIN_PLAYERS}~{MAX_PLAYERS}명</span>
@@ -78,7 +80,7 @@ function Landing({ onHost, onJoin }) {
       </div>
 
       <div style={cardStyle}>
-        <h3 style={sectionTitle}>🎮 미니게임 3종 (30초)</h3>
+        <h3 style={sectionTitle}>🎮 미니게임 {Object.keys(MINI_GAMES).length}종 (30초 내외)</h3>
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: '#555', lineHeight: 1.7 }}>
           {Object.values(MINI_GAMES).map((g) => <li key={g.title}><b>{g.emoji} {g.title}</b> · {g.rules[g.rules.length - 1]}</li>)}
         </ul>

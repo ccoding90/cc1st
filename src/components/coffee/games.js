@@ -105,7 +105,7 @@ export const COFFEE_GAMES = {
   qr: {
     emoji: '📱',
     title: '주작 불가! QR 진검승부',
-    desc: 'QR코드로 각자 폰에서 접속! 30초 랜덤 미니게임으로 실력 승부, 꼴찌가 커피',
+    desc: 'QR코드로 각자 폰에서 접속! 10종 랜덤 미니게임으로 실력 승부, 꼴찌가 커피',
     duration: '30초 진검승부',
     badge: '📲 QR 모바일 연동',
     // 실시간 멀티플레이 전용 화면(QrDuelGame.jsx, /coffee-bet/qr) — 공통 게임 화면을 쓰지 않음

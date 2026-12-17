@@ -1,28 +1,19 @@
-// 📱 QR 진검승부 - 참가자 폰에서 하는 30초 미니게임 3종
+// 📱 QR 진검승부 - 참가자 폰에서 하는 30초 미니게임 (기본 3종 + MiniGames2.jsx 7종)
 import React, { useEffect, useRef, useState } from 'react';
 import {
   MINI_GAMES, INTRO_MS, COUNTDOWN_MS, PLAY_MS, STOP_TARGET, STOP_ROUNDS, STOP_VISIBLE, STOP_LIMIT,
   BOMB_LOCK_MS, BOMB_ITEMS, SHAKE_MOVES, SHAKE_MIN_GAP, bombSchedule,
 } from './logic';
 import { C, fullScreen } from './ui';
+import {
+  vibrate, useFrameClock, useLiveReporter, TimeBar, MathGame, ColorGame, ArrowGame, OrderGame, PairsGame, ReactGame, PourGame,
+} from './MiniGames2';
 
-const vibrate = (p) => { try { navigator.vibrate?.(p); } catch (e) { /* 미지원 기기 */ } };
-
-// 매 프레임 performance.now() 기준 경과 시간
-function useFrameClock(active) {
-  const [t, setT] = useState(() => performance.now());
-  useEffect(() => {
-    if (!active) return undefined;
-    let raf;
-    const loop = () => { setT(performance.now()); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [active]);
-  return t;
-}
+const GAMES = { math: MathGame, color: ColorGame, arrow: ArrowGame, order: OrderGame, pairs: PairsGame, react: ReactGame, pour: PourGame };
 
 // 소개 → 3·2·1 → 게임 → 전송 완료
-export default function MiniPlay({ game, seed, onStart, onLive, onFinal }) {
+// onDone: 기록 전송 후 호출 (방장이 직접 참가할 때 전광판으로 돌아가기용)
+export default function MiniPlay({ game, seed, onStart, onLive, onFinal, onDone }) {
   const [phase, setPhase] = useState('intro');
   const t0 = useRef(performance.now());
   const now = useFrameClock(phase === 'intro' || phase === 'count');
@@ -64,38 +55,12 @@ export default function MiniPlay({ game, seed, onStart, onLive, onFinal }) {
       </div>
     );
   }
-  const finish = (record) => { setPhase('done'); onFinal(record); };
+  const finish = (record) => { setPhase('done'); onFinal(record); onDone?.(); };
   if (game === 'stop') return <StopGame onLive={onLive} onFinal={finish} />;
   if (game === 'bomb') return <BombGame seed={seed} onLive={onLive} onFinal={finish} />;
-  return <ShakeGame onLive={onLive} onFinal={finish} />;
-}
-
-// 일정 간격으로 바뀐 값만 호스트에 전송
-function useLiveReporter(onLive, value, ms = 1000) {
-  const ref = useRef(value);
-  ref.current = value;
-  useEffect(() => {
-    let last = null;
-    const id = setInterval(() => {
-      const key = JSON.stringify(ref.current);
-      if (key !== last) { last = key; onLive(ref.current); }
-    }, ms);
-    return () => clearInterval(id);
-  }, [onLive, ms]);
-}
-
-function TimeBar({ left, total = PLAY_MS }) {
-  const ratio = Math.max(0, Math.min(1, left / total));
-  return (
-    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '12px 16px 0' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900, fontSize: 18 }}>
-        <span>⏱ {Math.ceil(left / 1000)}초</span>
-      </div>
-      <div style={{ height: 10, background: '#efe6df', borderRadius: 99, marginTop: 6, overflow: 'hidden' }}>
-        <div style={{ width: `${ratio * 100}%`, height: '100%', background: ratio < 0.2 ? C.red : '#ff8f00', transition: 'width 0.1s linear' }} />
-      </div>
-    </div>
-  );
+  if (game === 'shake') return <ShakeGame onLive={onLive} onFinal={finish} />;
+  const Game = GAMES[game];
+  return <Game seed={seed} onLive={onLive} onFinal={finish} />;
 }
 
 // ⏱️ 초감각 10.00초 멈추기
@@ -170,7 +135,7 @@ function BombGame({ seed, onLive, onFinal }) {
   useEffect(() => {
     if (!ended.current && e >= PLAY_MS) {
       ended.current = true;
-      onFinal({ score, bombs, live: score });
+      onFinal({ score, miss: bombs, live: score });
     }
   }, [e, score, bombs, onFinal]);
 

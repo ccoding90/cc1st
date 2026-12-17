@@ -12,6 +12,13 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // 헷갈리는 I·O 제외
 const roomRef = (code) => doc(db, ROOMS, code);
 const playerRef = (code, id) => doc(db, ROOMS, code, 'players', id);
 
+export const NAME_MAX = 10;
+
+// 마지막으로 쓴 닉네임 기억 (다음 방에서도 자동 입력)
+const NICK_KEY = 'qrduelNick';
+export const loadNick = () => { try { return localStorage.getItem(NICK_KEY) || ''; } catch (e) { return ''; } };
+export const saveNick = (n) => { try { localStorage.setItem(NICK_KEY, n); } catch (e) { /* ignore */ } };
+
 export const normalizeCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 
 export async function createRoom(roster) {
@@ -48,6 +55,8 @@ export const updateRoom = (code, data) => updateDoc(roomRef(code), data);
 
 export const joinRoom = (code, id, name) =>
   setDoc(playerRef(code, id), { name, joinedAt: Date.now(), round: -1, done: false, score: 0, live: 0 });
+
+export const renamePlayer = (code, id, name) => updateDoc(playerRef(code, id), { name });
 
 export const removePlayer = (code, id) => deleteDoc(playerRef(code, id));
 

@@ -3,19 +3,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import {
-  MINI_GAMES, MINI_IDS, MIN_PLAYERS, MAX_PLAYERS, INTRO_MS, COUNTDOWN_MS, PLAY_MS, STOP_ROUNDS, HOST_DEADLINE_MS,
-  newSeed, pickMini, rankPlayers, formatScore, stopTimes,
+  MINI_GAMES, MINI_IDS, MIN_PLAYERS, MAX_PLAYERS, INTRO_MS, COUNTDOWN_MS, PLAY_MS, HOST_DEADLINE_MS,
+  newSeed, pickMini, rankPlayers, formatScore, detailScore,
 } from './logic';
-import { watchRoom, watchPlayers, updateRoom, removePlayer } from './net';
+import { watchRoom, watchPlayers, updateRoom, removePlayer, joinRoom, reportLive, reportFinal, myPlayerId, NAME_MAX, loadNick, saveNick } from './net';
+import MiniPlay from './MiniPlay';
 import { RankingList } from './Player';
 import {
   C, containerStyle, topBar, backLink, topTitle, heroCard, cardStyle, sectionTitle, chipRow, infoChip, primaryBtn,
-  secondaryBtn, pillBtn, pillActive, errorBox, useElapsed,
+  secondaryBtn, pillBtn, pillActive, errorBox, inputStyle, useElapsed,
 } from './ui';
 
 const CHOICES = [
   { value: 'random', label: '🎲 완전 랜덤 (추천)' },
-  ...MINI_IDS.map((id, i) => ({ value: id, label: `${i + 1}. ${MINI_GAMES[id].emoji} ${MINI_GAMES[id].title}` })),
+  ...MINI_IDS.map((id) => ({ value: id, label: `${MINI_GAMES[id].emoji} ${MINI_GAMES[id].title}` })),
 ];
 const RUNNERS = ['🏃', '🏃‍♀️', '🧑‍🦽', '🐢', '🐇', '🦖', '🐕', '🐈', '🚴', '🛼'];
 const PLAY_END = INTRO_MS + COUNTDOWN_MS + PLAY_MS;
@@ -28,6 +29,10 @@ export default function Host({ code }) {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const finalized = useRef(-1);
+  // 방장도 같은 기기에서 참가할 수 있음 (참가자와 같은 방식으로 자기 기록만 전송)
+  const me = myPlayerId(code);
+  const [hostName, setHostName] = useState(loadNick);
+  const [myDoneRound, setMyDoneRound] = useState(-1);
   const joinUrl = `${window.location.origin}/coffee-bet/qr?room=${code}`;
 
   useEffect(() => watchRoom(code, setRoom, (e) => setError(`실시간 연결 실패: ${e.code || e.message}`)), [code]);
@@ -69,7 +74,7 @@ export default function Host({ code }) {
       done: !!(fresh && doc.done),
       live: fresh ? doc.live || 0 : 0,
       score: fresh && doc.done ? doc.score : 0,
-      bombs: fresh ? doc.bombs || 0 : 0,
+      miss: fresh ? doc.miss || 0 : 0,
       times: fresh ? doc.times || [] : [],
       left: !doc,
     };
@@ -79,8 +84,8 @@ export default function Host({ code }) {
   const finalize = () => {
     if (!playing || finalized.current === room.round) return;
     finalized.current = room.round;
-    const ranking = rankPlayers(room.game, records, room.seed).map(({ id, name, done, score, bombs, times }) => ({
-      id, name, done, score, bombs, times,
+    const ranking = rankPlayers(room.game, records, room.seed).map(({ id, name, done, score, miss, times }) => ({
+      id, name, done, score, miss, times,
     }));
     run(() => updateRoom(code, { status: 'result', result: { game: room.game, round: room.round, ranking } }));
   };
@@ -89,6 +94,15 @@ export default function Host({ code }) {
     if (playing && (allDone || e >= HOST_DEADLINE_MS)) finalize();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, allDone, e >= HOST_DEADLINE_MS]);
+
+  const joinAsHost = () => {
+    const nm = hostName.trim().slice(0, NAME_MAX);
+    if (!nm) return setError('방장 닉네임을 입력해 주세요.');
+    if (players.some((p) => p.name === nm)) return setError(`'${nm}' 님은 이미 입장했어요. 다른 이름을 써 주세요.`);
+    if (players.length >= MAX_PLAYERS) return setError(`방이 꽉 찼어요 (최대 ${MAX_PLAYERS}명).`);
+    saveNick(nm);
+    return run(() => joinRoom(code, me, nm));
+  };
 
   const copyLink = async () => {
     try { await navigator.clipboard.writeText(joinUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch (err) { /* ignore */ }
@@ -118,6 +132,15 @@ export default function Host({ code }) {
   const waiting = playing ? players.filter((p) => !room.participants.some((pt) => pt.id === p.id)) : [];
 
   // ── 진행 중: 룰렛 → 카운트다운 → 실시간 중계
+  const iPlay = playing && room.participants.some((pt) => pt.id === me) && myDoneRound !== room.round && players.some((p) => p.id === me);
+  if (iPlay) {
+    return (
+      <MiniPlay key={room.round} game={room.game} seed={room.seed}
+        onLive={(live) => reportLive(code, me, room.round, live).catch(() => {})}
+        onFinal={(rec) => reportFinal(code, me, room.round, rec).catch((err) => setError(`기록 전송 실패: ${err.code || err.message}`))}
+        onDone={() => setTimeout(() => setMyDoneRound(room.round), 1200)} />
+    );
+  }
   if (playing) {
     const g = MINI_GAMES[room.game];
     return (
@@ -173,7 +196,7 @@ export default function Host({ code }) {
       {error && <div style={errorBox}>⚠️ {error}</div>}
       <div style={{ ...heroCard, maxWidth: 880 }}>
         <p style={{ margin: 0, color: C.mid, fontWeight: 700, wordBreak: 'keep-all', lineHeight: 1.5 }}>
-          QR코드로 각자 폰에서 접속! 30초 랜덤 미니게임으로 실력 승부, 꼴찌가 커피
+          QR코드로 각자 폰에서 접속! 10종 랜덤 미니게임으로 실력 승부, 꼴찌가 커피
         </p>
         <div style={chipRow}>
           <span style={infoChip}>👥 {MIN_PLAYERS}~{MAX_PLAYERS}명</span>
@@ -201,22 +224,30 @@ export default function Host({ code }) {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {players.map((p, i) => (
                   <span key={p.id} style={{ ...badge, animation: 'qdPop 0.45s ease-out' }}>
-                    {RUNNERS[i % RUNNERS.length]} {p.name}
+                    {RUNNERS[i % RUNNERS.length]} {p.name}{p.id === me ? ' 👑' : ''}
                     <button onClick={() => removePlayer(code, p.id)} style={kickBtn} aria-label={`${p.name} 내보내기`}>✕</button>
                   </span>
                 ))}
               </div>
             )}
+            {!players.some((p) => p.id === me) && (
+              <form onSubmit={(ev) => { ev.preventDefault(); joinAsHost(); }} style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+                <input value={hostName} maxLength={NAME_MAX} placeholder="방장 닉네임" onChange={(ev) => setHostName(ev.target.value)} style={{ ...inputStyle, fontSize: 14, padding: 10 }} />
+                <button type="submit" style={{ ...pillBtn, ...pillActive, flexShrink: 0 }}>🙋 나도 참가</button>
+              </form>
+            )}
             {players.length > MAX_PLAYERS && <p style={{ color: C.red, fontSize: 12 }}>최대 {MAX_PLAYERS}명까지만 참가해요. 먼저 들어온 순서로 참가합니다.</p>}
           </div>
 
-          <div style={{ ...cardStyle, margin: 0, maxWidth: 'none' }}>
+        </div>
+      </div>
+      <div style={{ ...cardStyle, maxWidth: 880, margin: '16px auto 0' }}>
             <h3 style={sectionTitle}>🎮 게임 주제</h3>
-            <div style={{ display: 'grid', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 6 }}>
               {CHOICES.map((c) => (
                 <button key={c.value} onClick={() => updateRoom(code, { choice: c.value }).catch(() => {})}
                   aria-pressed={room.choice === c.value}
-                  style={{ ...pillBtn, textAlign: 'left', borderRadius: 12, ...(room.choice === c.value ? pillActive : {}) }}>
+                  style={{ ...pillBtn, textAlign: 'left', borderRadius: 12, fontSize: 12, padding: '8px 10px', ...(c.value === 'random' ? { gridColumn: '1 / -1', fontSize: 14 } : {}), ...(room.choice === c.value ? pillActive : {}) }}>
                   {c.label}
                 </button>
               ))}
@@ -227,9 +258,6 @@ export default function Host({ code }) {
               </ul>
             )}
           </div>
-        </div>
-      </div>
-
       <button onClick={() => start(room.choice)} disabled={!canStart} style={{ ...primaryBtn, marginTop: 16, opacity: canStart ? 1 : 0.45, cursor: canStart ? 'pointer' : 'not-allowed' }}>
         {players.length >= MIN_PLAYERS ? '🔥 전원 입장 완료! 대결 시작' : `🔥 ${MIN_PLAYERS}명 이상 입장하면 시작할 수 있어요`}
       </button>
@@ -264,7 +292,8 @@ function Roulette({ game, e }) {
 
 // 실시간 중계
 function LiveBoard({ game, records }) {
-  if (game === 'stop') {
+  const g = MINI_GAMES[game];
+  if (g.kind === 'hidden') {
     return (
       <div style={{ ...cardStyle, maxWidth: 720 }}>
         <h3 style={sectionTitle}>🤫 기록은 전원 완료 후 공개!</h3>
@@ -273,7 +302,7 @@ function LiveBoard({ game, records }) {
             <div key={r.id} style={{ ...liveCell, background: r.done ? '#e8f5e9' : '#faf7f5' }}>
               <b style={{ color: C.brown }}>{r.name}</b>
               <div style={{ fontSize: 13, color: '#555', marginTop: 4 }}>
-                {r.left ? '🚪 나감' : r.done ? '✅ 완료' : `⏱ ${Math.min(r.live, STOP_ROUNDS)} / ${STOP_ROUNDS}R`}
+                {r.left ? '🚪 나감' : r.done ? '✅ 완료' : `${g.emoji} ${Math.min(r.live, g.rounds)} / ${g.rounds}`}
               </div>
             </div>
           ))}
@@ -281,8 +310,8 @@ function LiveBoard({ game, records }) {
       </div>
     );
   }
-  if (game === 'bomb') {
-    const max = Math.max(60, ...records.map((r) => Math.abs(r.done ? r.score : r.live)));
+  if (g.kind === 'bars') {
+    const max = Math.max(game === 'bomb' ? 60 : 10, ...records.map((r) => Math.abs(r.done ? r.score : r.live)));
     return (
       <div style={{ ...cardStyle, maxWidth: 720 }}>
         <h3 style={sectionTitle}>📊 실시간 점수</h3>
@@ -295,7 +324,7 @@ function LiveBoard({ game, records }) {
                 <div style={{ flex: 1, height: 24, background: '#f6efe9', borderRadius: 8, overflow: 'hidden' }}>
                   <div style={{ width: `${(Math.abs(v) / max) * 100}%`, height: '100%', background: v < 0 ? '#e53935' : '#ff8f00', transition: 'width 0.6s ease-out' }} />
                 </div>
-                <b style={{ width: 64, textAlign: 'right', color: v < 0 ? C.red : C.brown, fontVariantNumeric: 'tabular-nums' }}>{r.left ? '나감' : `${v}점`}</b>
+                <b style={{ width: 70, textAlign: 'right', color: v < 0 ? C.red : C.brown, fontVariantNumeric: 'tabular-nums' }}>{r.left ? '나감' : g.fmt({ score: v, miss: 0 })}</b>
               </div>
             );
           })}
@@ -350,7 +379,7 @@ function ResultView({ header, error, result, busy, onRematch, onSame, onLobby })
             <div style={{ fontSize: 80 }}>☕</div>
             <div style={{ fontSize: 16, fontWeight: 800, color: C.mid }}>오늘의 커피 당첨자는…</div>
             <div style={{ fontSize: 44, fontWeight: 900, color: C.red }}>{loser.name}</div>
-            <div style={{ fontWeight: 700, color: C.mid }}>{formatScore(game, loser)}{game === 'stop' && loser.done ? ` (${stopTimes(loser)})` : ''}</div>
+            <div style={{ fontWeight: 700, color: C.mid }}>{formatScore(game, loser)}{detailScore(game, loser) ? ` (${detailScore(game, loser)})` : ''}</div>
           </div>
         ) : (
           <div style={{ fontSize: 26, fontWeight: 900, color: C.brown, padding: '30px 0', animation: 'qdBlink 0.8s infinite' }}>두구두구두구… 🥁</div>

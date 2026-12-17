@@ -67,6 +67,7 @@ export const keyframes = `
 @keyframes qdPulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.06) } }
 @keyframes qdSpot { 0% { box-shadow: 0 0 0 0 rgba(255,209,102,0.9) } 100% { box-shadow: 0 0 0 26px rgba(255,209,102,0) } }
 @keyframes qdFade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes qdNudge { from { transform: scale(0.96) } to { transform: none } }
 @keyframes qdBlink { 0%,100% { opacity: 1 } 50% { opacity: 0.35 } }
 .qd-tap { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 `;
