@@ -13,7 +13,7 @@ const CoffeeBetGame = () => {
   const go = (id) => {
     const g = COFFEE_GAMES[id];
     if (g.href) window.location.href = g.href; // 단독 정적 페이지
-    else navigate(`/coffee-bet/${id}`);
+    else navigate(g.route || `/coffee-bet/${id}`);
   };
 
   return (
@@ -32,12 +32,13 @@ const CoffeeBetGame = () => {
               <div style={chipRow}>
                 <span style={infoChip}>👥 {MIN_PLAYERS}~{MAX_PLAYERS}명</span>
                 <span style={infoChip}>⏱ {g.duration}</span>
+                {g.badge && <span style={infoChip}>{g.badge}</span>}
               </div>
             </>
           );
           return g.href
             ? <a key={id} href={g.href} style={gameBtn}>{body}</a>
-            : <Link key={id} to={`/coffee-bet/${id}`} style={gameBtn}>{body}</Link>;
+            : <Link key={id} to={g.route || `/coffee-bet/${id}`} style={gameBtn}>{body}</Link>;
         })}
         <button onClick={() => go(pick(entries.map(([id]) => id)))} style={primaryBtn}>
           🎲 랜덤 게임 고르기

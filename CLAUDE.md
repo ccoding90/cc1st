@@ -61,6 +61,12 @@ npm run build      # 배포와 같은 빌드 확인
 - 참가자 명단·음소거는 localStorage 공유 (`coffee/players.js`)
 - 모바일 한 손 조작 기준. 디자인 톤: 배경 `#fdfbf7`, 진한 갈색 `#3e2723`, Noto Sans KR
 
+## QR 진검승부 (/coffee-bet/qr) — 폰 실시간 멀티플레이
+- `QrDuelGame.jsx`: `?host=코드` → 호스트(PC 전광판, `qrduel/Host.jsx`), `?room=코드` → 참가자 폰(`qrduel/Player.jsx`), 없으면 방 만들기·코드 입력
+- 실시간 통신은 Firestore `qrduel_rooms/{코드}`(호스트만 씀) + `players/{id}`(참가자가 자기 문서만 씀). 결과 판정은 호스트가 한 번 계산해 저장
+- 미니게임 3종 규칙·판정·시드는 `qrduel/logic.js`, 폰 화면은 `qrduel/MiniPlay.jsx`. 폭탄 배치는 같은 seed라 전원 동일
+- 로컬 테스트: Firestore 에뮬레이터(`firebase emulators:start --only firestore`) + `.env`에 `VITE_FIRESTORE_EMULATOR=127.0.0.1:8080`
+
 ## 작업 규칙
 - **기존 디자인과 톤 유지**: 새 화면은 비슷한 기존 화면을 복사해서 시작하고, 색·폰트·말투(친근한 존댓말, 이모지)를 맞출 것
 - **AdSense 코드는 삭제·이동 금지**: `index.html`의 `adsbygoogle.js` 스크립트, `google-adsense-account` 메타 태그, `public/ads.txt`. 광고를 추가·변경할 때는 먼저 제안하고 승인을 받을 것

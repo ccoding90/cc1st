@@ -24,6 +24,7 @@ import ThreeJoGame from './components/ThreeJoGame';
 import StoneMonsterGame from './components/StoneMonsterGame';
 import CoffeeBetGame from './components/CoffeeBetGame';
 import CoffeeGamePage from './components/CoffeeGamePage';
+import QrDuelGame from './components/QrDuelGame';
 import GameHub from './components/GameHub';
 import SoccerTypeTest from './components/SoccerTypeTest';
 import Trend2027Test from './components/Trend2027Test';
@@ -100,6 +101,7 @@ const App = () => {
             <Route path="/three-jo-game" element={<ThreeJoGame />} />
             <Route path="/stone-monster" element={<StoneMonsterGame />} />
             <Route path="/coffee-bet" element={<CoffeeBetGame />} />
+            <Route path="/coffee-bet/qr" element={<QrDuelGame />} />
             <Route path="/coffee-bet/:gameId" element={<CoffeeGamePage />} />
             <Route path="/dodge-game" element={<Navigate to="/game-hub" replace />} />
             <Route path="/soccer-type" element={<div className="mbti-wrapper"><SoccerTypeTest /></div>} />

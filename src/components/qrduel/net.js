@@ -1,0 +1,75 @@
+// 📱 QR 진검승부 - Firestore 실시간 방
+// qrduel_rooms/{코드}            : 방 상태 (호스트만 씀)
+// qrduel_rooms/{코드}/players/{id}: 참가자 이름·기록 (각 참가자가 자기 문서만 씀)
+import { db } from '../../firebase';
+import {
+  doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp,
+} from 'firebase/firestore';
+
+const ROOMS = 'qrduel_rooms';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // 헷갈리는 I·O 제외
+
+const roomRef = (code) => doc(db, ROOMS, code);
+const playerRef = (code, id) => doc(db, ROOMS, code, 'players', id);
+
+export const normalizeCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+
+export async function createRoom(roster) {
+  for (let i = 0; i < 12; i++) {
+    const code = Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+    const snap = await getDoc(roomRef(code));
+    if (snap.exists()) continue;
+    await setDoc(roomRef(code), {
+      status: 'lobby', choice: 'random', game: null, round: 0, seed: 0,
+      participants: [], roster, result: null, createdAt: serverTimestamp(),
+    });
+    return code;
+  }
+  throw new Error('방 코드를 만들지 못했어요. 다시 시도해 주세요.');
+}
+
+export function watchRoom(code, onData, onError) {
+  return onSnapshot(roomRef(code), (s) => onData(s.exists() ? s.data() : null), onError);
+}
+
+export function watchPlayers(code, onData, onError) {
+  return onSnapshot(collection(db, ROOMS, code, 'players'), (s) => {
+    const list = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+    list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    onData(list);
+  }, onError);
+}
+
+export function watchPlayer(code, id, onData, onError) {
+  return onSnapshot(playerRef(code, id), (s) => onData(s.exists() ? { id: s.id, ...s.data() } : null), onError);
+}
+
+export const updateRoom = (code, data) => updateDoc(roomRef(code), data);
+
+export const joinRoom = (code, id, name) =>
+  setDoc(playerRef(code, id), { name, joinedAt: Date.now(), round: -1, done: false, score: 0, live: 0 });
+
+export const removePlayer = (code, id) => deleteDoc(playerRef(code, id));
+
+// 진행 중 실시간 점수 (호스트 중계용)
+export const reportLive = (code, id, round, live) =>
+  updateDoc(playerRef(code, id), { round, live, done: false });
+
+// 최종 기록
+export const reportFinal = (code, id, round, record) =>
+  updateDoc(playerRef(code, id), { round, done: true, ...record });
+
+// 같은 폰이면 새로고침해도 같은 참가자로 이어서
+export function myPlayerId(code) {
+  const key = `qrduelPlayer_${code}`;
+  try {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(key, id);
+    }
+    return id;
+  } catch (e) {
+    return `p${Math.random().toString(36).slice(2, 10)}`;
+  }
+}

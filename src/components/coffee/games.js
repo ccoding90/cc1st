@@ -1,4 +1,4 @@
-// 커피내기 게임 7종 공통 목록 (/coffee-bet/:gameId)
+// 커피내기 게임 공통 목록 (/coffee-bet/:gameId)
 // 모든 게임이 같은 포맷: 설정(참가자 2~10명·옵션·규칙) → 플레이(배속·결과 바로보기·실시간 현황·중계) → 결과(전체 순위·커피 당첨자)
 // 캔버스 게임: create(players, env, opts) => { update(dt), draw(ctx, t), standings() } — env 규격은 coffeeGames.js 상단 참고
 import { W, H, BOMB_TIMES, timeLabel, createBombGame, createLadderGame, createBridgeGame } from './coffeeGames.js';
@@ -101,6 +101,15 @@ export const COFFEE_GAMES = {
     duration: '약 40~60초',
     // 단독 정적 페이지(public/coffee-bet/stairs/index.html) — 공용 명단·소리 설정 키를 같이 씀
     href: '/coffee-bet/stairs/',
+  },
+  qr: {
+    emoji: '📱',
+    title: '주작 불가! QR 진검승부',
+    desc: 'QR코드로 각자 폰에서 접속! 30초 랜덤 미니게임으로 실력 승부, 꼴찌가 커피',
+    duration: '30초 진검승부',
+    badge: '📲 QR 모바일 연동',
+    // 실시간 멀티플레이 전용 화면(QrDuelGame.jsx, /coffee-bet/qr) — 공통 게임 화면을 쓰지 않음
+    route: '/coffee-bet/qr',
   },
 };
 
