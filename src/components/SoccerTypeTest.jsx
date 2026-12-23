@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ShareButtons from './ShareButtons';
+import AdSlot from './AdSlot';
 
 const QUESTIONS = [
   {
@@ -289,6 +290,7 @@ export default function SoccerTypeTest() {
           </div>
         </div>
       )}
+      {showResult && <AdSlot place="result" />}
     </div>
   );
 }

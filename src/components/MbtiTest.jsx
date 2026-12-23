@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
+import AdSlot from './AdSlot';
 
 const QUESTIONS = [
   { q: "새로운 사람들과 어울리는 파티에 가면...", a: ["에너지가 솟구친다", "빨리 집에 가고 싶어진다"], type: ["E", "I"] },
@@ -381,6 +382,7 @@ const MbtiTest = () => {
           >
             다시 하기 🔄
           </button>
+          <AdSlot place="result" />
         </div>
       </div>
     );

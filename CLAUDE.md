@@ -28,6 +28,9 @@ npm run build      # 배포와 같은 빌드 확인
 | `src/components/*Test.jsx` | 심리테스트 (테스트 1개 = 파일 1개) |
 | `src/components/ShareButtons.jsx` | 결과 공유 버튼 (카카오 / 링크 복사) |
 | `src/data/monthlyTests.js` | "이달의 테스트"(`/trending`, 메인) 목록 데이터 |
+| `src/data/insightPosts.js`, `blogPosts.js` | 인사이트·블로그 글 데이터 (글 1개 = 주소 1개, `/insight/<id>`, `/blog/<id>`) |
+| `src/components/ArticleBlog.jsx` | 글 목록·본문 공통 화면 |
+| `src/data/adConfig.js`, `src/components/AdSlot.jsx` | 애드센스 광고 자리 설정과 컴포넌트 |
 | `src/components/TrendingTests.jsx` | 메인 화면 (`/` → `/trending`) |
 | `src/components/GameHub.jsx` 외 `*Game.jsx` | 게임 허브와 각 게임 |
 | `src/components/coffee/` | 커피내기 공통 로직 (`games.js`에 게임 등록) |
@@ -42,6 +45,7 @@ npm run build      # 배포와 같은 빌드 확인
    - 구조 유지: `QUESTIONS` 배열 → 결과 배열 → `started / currentQuestion / showResult` 상태로 시작→문항→결과
    - `useEffect`에서 `document.title = '<테스트명> - <부제> | CCGG'`
    - 결과 화면에 `<ShareButtons shareText=... shareUrl=... testTitle=... />`
+   - 맨 끝에 `{showResult && <AdSlot place="result" />}` (문항 화면에는 광고를 넣지 않음)
 2. `src/App.jsx`에 import와 라우트 추가: `<Route path="/<slug>" element={<div className="mbti-wrapper"><새Test /></div>} />`
 3. `src/data/monthlyTests.js`의 해당 월(`'YYYY-MM'` 키, 없으면 맨 위에 새로 추가)에 카드 추가: `id, title, description, emoji, tags, path, isAvailable, isNew, searchRank`
 4. `src/data/seoMeta.js`에 `'/<slug>': ['<제목> | CCGG', '<설명>']` 추가 (주소별 title·canonical·OG의 원본)
@@ -53,6 +57,14 @@ npm run build      # 배포와 같은 빌드 확인
 - 빌드 시 `vite.config.js`의 `seoPages` 플러그인이 `dist/<경로>.html`을 만들어 canonical·OG 태그를 페이지별로 넣음 (Cloudflare Pages가 `/mbti` 요청에 `mbti.html`을 응답)
 - 화면 이동 시 `App.jsx`의 `SeoManager`가 같은 값으로 제목·메타를 갱신
 - 공유 이미지: `public/og-image.png` (원본 `tools/og-image/og-image.html`)
+
+- 글 페이지는 빌드 때 본문이 `<noscript>`로 들어가고, `sitemap.xml`에도 글 주소가 자동으로 추가됨. 새 글은 데이터 파일 맨 위에 추가만 하면 됨 (`id`는 겹치지 않게, 발행 후 변경 금지)
+
+## 광고 (Google AdSense)
+- 광고 자리: 글 본문 중간·끝(`article`), 심리테스트 결과 카드 아래(`result`)
+- `src/data/adConfig.js`의 `AD_SLOTS`에 광고 단위 번호를 넣으면 광고가 나오고, 비어 있으면 자리가 그려지지 않음
+- 넣지 않는 곳: 게임, 테스트 문항, 게시판·웹소설, 연예인 이상형 테스트, 소개·개인정보처리방침·문의·404
+- 애드센스의 '자동 광고'는 끈 상태를 전제로 함 (켜면 게임 화면에도 광고가 끼어들 수 있음)
 
 ## 커피내기 게임 (/coffee-bet)
 - 목록: `CoffeeBetGame.jsx` → 개별: `/coffee-bet/:gameId` → `CoffeeGamePage.jsx` (설정 → 플레이 → 결과 공통 포맷)

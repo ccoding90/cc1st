@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { MONTHLY_TESTS, getCurrentMonthKey, getMonthList } from '../data/monthlyTests';
 
 export default function TrendingTests() {
-  const navigate = useNavigate();
   const monthList = getMonthList();
   const currentMonthKey = getCurrentMonthKey();
 
@@ -98,12 +97,9 @@ export default function TrendingTests() {
 
             {/* 버튼 */}
             {test.isAvailable ? (
-              <button
-                className="btn-test"
-                onClick={() => navigate(test.path)}
-              >
+              <Link className="btn-test" to={test.path}>
                 테스트 하기 →
-              </button>
+              </Link>
             ) : (
               <button className="btn-test btn-coming-soon" disabled>
                 준비 중 🔧

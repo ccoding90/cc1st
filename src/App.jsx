@@ -33,6 +33,10 @@ import BoredomTest from './components/BoredomTest';
 import NovelPage from './components/NovelPage';
 import AboutPage from './components/AboutPage';
 import PrivacyPolicy from './components/PrivacyPolicy';
+import { ArticleDetail } from './components/ArticleBlog';
+import NotFound from './components/NotFound';
+import { INSIGHT_POSTS } from './data/insightPosts';
+import { BLOG_POSTS } from './data/blogPosts';
 
 // 화면 이동 시 제목 · description · canonical · OG를 현재 페이지 정보로 갱신 (src/data/seoMeta.js)
 const setTag = (selector, attr, value) => {
@@ -115,13 +119,16 @@ const App = () => {
             <Route path="/boredom-test" element={<div className="mbti-wrapper"><BoredomTest /></div>} />
             {/* 블로그 & 커뮤니티 */}
             <Route path="/blog" element={<div className="blog-wrapper"><MbtiBlog /></div>} />
+            <Route path="/blog/:postId" element={<div className="blog-wrapper"><ArticleDetail posts={BLOG_POSTS} basePath="/blog" /></div>} />
             <Route path="/insight" element={<div className="blog-wrapper"><InsightBlog /></div>} />
+            <Route path="/insight/:postId" element={<div className="blog-wrapper"><ArticleDetail posts={INSIGHT_POSTS} basePath="/insight" /></div>} />
             <Route path="/novel" element={<div className="feed-wrapper"><NovelPage /></div>} />
             <Route path="/board" element={<div className="feed-wrapper"><Board /></div>} />
             <Route path="/inquiry" element={<div className="contact-wrapper"><InquiryForm /></div>} />
             {/* 정보 페이지 */}
             <Route path="/about" element={<div className="info-wrapper"><AboutPage /></div>} />
             <Route path="/privacy" element={<div className="info-wrapper"><PrivacyPolicy /></div>} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
 
@@ -130,7 +137,7 @@ const App = () => {
             <Link to="/about">소개</Link>
             <Link to="/privacy">개인정보처리방침</Link>
             <Link to="/inquiry">문의하기</Link>
-            <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">광고 설정</a>
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">광고 설정</a>
           </div>
           <p>© 2026 CCGG • All rights reserved</p>
           <p className="footer-disclaimer">본 사이트의 테스트 결과는 참고용이며 전문적인 심리 진단을 대체하지 않습니다.</p>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ShareButtons from './ShareButtons';
+import AdSlot from './AdSlot';
 
 // 각 선택지 점수: 0(생기) ~ 2(권태). 총점 0~20
 const QUESTIONS = [
@@ -260,6 +261,7 @@ export default function BoredomTest() {
           </div>
         </div>
       )}
+      {showResult && <AdSlot place="result" />}
     </div>
   );
 }

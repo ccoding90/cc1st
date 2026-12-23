@@ -4,6 +4,8 @@
 // - 화면 이동 시에는 SeoManager(App.jsx)가 같은 값으로 제목·메타를 갱신한다
 // 새 페이지(테스트)를 추가하면 여기에도 한 줄 추가할 것
 import { COFFEE_GAMES } from '../components/coffee/games.js';
+import { INSIGHT_POSTS } from './insightPosts.js';
+import { BLOG_POSTS } from './blogPosts.js';
 
 export const SITE_URL = 'https://cc1st.pages.dev';
 
@@ -53,8 +55,17 @@ const CONTENT = {
   '/privacy': ['CCGG 개인정보처리방침', 'CCGG 개인정보처리방침 및 쿠키·광고(Google AdSense) 안내.'],
 };
 
+// 블로그·인사이트 글: 글 목록 데이터에서 자동으로 만든다
+export const ARTICLES = [
+  ...INSIGHT_POSTS.map((post) => ({ path: `/insight/${post.id}`, post })),
+  ...BLOG_POSTS.map((post) => ({ path: `/blog/${post.id}`, post })),
+];
+const ARTICLE_META = Object.fromEntries(
+  ARTICLES.map(({ path, post }) => [path, [`${post.title} | CCGG`, post.summary]])
+);
+
 export const PAGE_META = Object.fromEntries(
-  Object.entries({ ...TESTS, ...GAMES, ...COFFEE, ...CONTENT })
+  Object.entries({ ...TESTS, ...GAMES, ...COFFEE, ...CONTENT, ...ARTICLE_META })
     .map(([path, [title, description]]) => [path, { title, description }])
 );
 
