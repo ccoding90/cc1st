@@ -10,6 +10,9 @@ const GameHub = () => {
         <Link to="/stone-monster" style={{ ...gameButtonStyle, background: '#2a1e2e', color: '#ffd166' }}>
           🦖 스톤몬스터 <span style={{ fontSize: 12, color: '#ff8a8a' }}>NEW · 포식 진화 RPG</span>
         </Link>
+        <Link to="/year-end-quiz-2026" style={gameButtonStyle}>
+          📝 2026 트렌드 연말고사 <span style={{ fontSize: 12, color: '#c0392b' }}>NEW · 10문제 퀴즈</span>
+        </Link>
         <Link to="/goalkeeper-game" style={gameButtonStyle}>
           🧤 월드컵 골키퍼 챌린지
         </Link>

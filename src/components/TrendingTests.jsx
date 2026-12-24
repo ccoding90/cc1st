@@ -112,7 +112,7 @@ export default function TrendingTests() {
       {/* 하단 안내 */}
       <div className="trending-footer-note">
         <p>
-          💡 <strong>업데이트 기준:</strong> 전월 기준 구글 검색 상위권 (10대~40대 대상)
+          💡 <strong>업데이트 기준:</strong> {activeData.basis || '전월 기준 구글 검색 상위권 (10대~40대 대상)'}
         </p>
         <p>매월 1일에 새로운 인기 테스트가 추가됩니다.</p>
       </div>

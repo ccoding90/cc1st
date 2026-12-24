@@ -2,6 +2,80 @@
 // 업데이트 기준: 전월 기준 구글 검색 상위권 (10대~40대 대상)
 
 export const MONTHLY_TESTS = {
+  '2026-12': {
+    label: '2026년 12월',
+    description: '올해의 마지막 테스트! 2026 트렌드 연말고사 · 20문항으로 새로워진 MBTI · 유형별 연말 모드 🎄📝',
+    emoji: '🎄',
+    basis: "구글 '2026 올해의 검색어'(12월 9일 발표)와 12월 연말 설문 보도를 참고해 골랐어요. TOP 번호는 추천 순서예요.",
+    tests: [
+      {
+        id: 'year-end-quiz-2026',
+        title: '📝 2026 트렌드 연말고사',
+        description: '두쫀쿠, 늑구, 제미나이까지! 구글 올해의 검색어로 만든 10문제. 올해를 알차게 보낸 나의 점수는 몇 점?',
+        emoji: '📝',
+        tags: ['올해의검색어', '연말결산', '퀴즈게임'],
+        path: '/year-end-quiz-2026',
+        isAvailable: true,
+        isNew: true,
+        searchRank: 1
+      },
+      {
+        id: 'mbti',
+        title: '🎄 MBTI 테스트 2026 연말판',
+        description: '20문항으로 새로워졌어요! 내 성격 유형과 송년회 속 내 모습, AI 쓰는 습관, 2027년 한 줄 처방까지.',
+        emoji: '🔮',
+        tags: ['MBTI', '송년회', '2027'],
+        path: '/mbti',
+        isAvailable: true,
+        isNew: true,
+        searchRank: 2
+      },
+      {
+        id: 'trend-2027',
+        title: '📘 트렌드 코리아 2027 유형 테스트',
+        description: '이제 곧 2027년! 라이프 ROI·해봄경제·안목자본·휴먼엣지 중 나는 어떤 트렌드형 인간일까요?',
+        emoji: '🐑',
+        tags: ['트렌드코리아2027', '새해', '자기분석'],
+        path: '/trend-2027',
+        isAvailable: true,
+        isNew: false,
+        searchRank: 3
+      },
+      {
+        id: 'coffee-bet',
+        title: '☕ 점심 커피내기 게임',
+        description: '송년회 2차 대신 커피 한 잔! 사다리·결재받기·낚시왕·계단 퇴근 레이스로 오늘의 커피 당첨자를 정해요.',
+        emoji: '☕',
+        tags: ['게임', '송년회', '직장인'],
+        path: '/coffee-bet',
+        isAvailable: true,
+        isNew: false,
+        searchRank: 4
+      },
+      {
+        id: 'gatsaeng-test',
+        title: '갓생 레벨 테스트',
+        description: '올해 나는 얼마나 갓생을 살았을까? 새해 계획을 세우기 전에 확인하는 2026년 갓생 지수.',
+        emoji: '🔥',
+        tags: ['갓생', '연말결산', '새해계획'],
+        path: '/gatsaeng-test',
+        isAvailable: true,
+        isNew: false,
+        searchRank: 5
+      },
+      {
+        id: 'love-language',
+        title: '러브 랭귀지 테스트',
+        description: '크리스마스 선물 고민 중이라면? 선물, 말, 시간, 스킨십, 봉사 중 내가 사랑을 느끼는 언어를 알아보세요.',
+        emoji: '💝',
+        tags: ['크리스마스', '연애', '선물'],
+        path: '/love-language',
+        isAvailable: true,
+        isNew: false,
+        searchRank: 6
+      }
+    ]
+  },
   '2026-10': {
     label: '2026년 10월',
     description: '트렌드 코리아 2027 출간 · 할로윈 · 가을 권태 시즌! 2027 트렌드 유형·할로윈 캐릭터·권태 지수 🎃🍂',

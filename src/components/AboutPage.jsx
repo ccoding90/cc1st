@@ -55,6 +55,7 @@ export default function AboutPage() {
         <ul className="about-test-list">
           <li><Link to="/insight">심리 인사이트 블로그</Link> — 러브 랭귀지·색채 심리·투자 심리학 등 심층 아티클</li>
           <li><Link to="/mbti">MBTI 성격 유형 테스트</Link> — 16가지 성격 유형으로 나를 알아보세요</li>
+          <li><Link to="/year-end-quiz-2026">2026 트렌드 연말고사</Link> — 올해의 검색어로 풀어 보는 10문제 연말 퀴즈</li>
           <li><Link to="/celebrity">연예인 이상형 테스트</Link> — 나와 찰떡인 연예인 이상형을 알아보세요</li>
           <li><Link to="/love-language">러브 랭귀지 테스트</Link> — 내가 사랑을 표현하고 받는 방식을 알아보세요</li>
           <li><Link to="/mental-age">심리 나이 테스트</Link> — 당신의 심리적 나이는 몇 살일까요?</li>

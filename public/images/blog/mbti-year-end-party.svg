@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="전구 아래 식탁에 둘러앉은 송년회 풍경">
+  <defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a4d"/><stop offset="1" stop-color="#46365f"/></linearGradient></defs>
+  <rect width="800" height="420" fill="url(#a)"/>
+  <g fill="#fff" opacity=".55"><circle cx="70" cy="150" r="3"/><circle cx="160" cy="210" r="2"/><circle cx="250" cy="120" r="2.5"/><circle cx="395" cy="160" r="2"/><circle cx="520" cy="125" r="3"/><circle cx="640" cy="190" r="2"/><circle cx="735" cy="140" r="2.5"/></g>
+  <path d="M0 40 Q200 120 400 50 T800 45" fill="none" stroke="#c9b9e6" stroke-width="3"/>
+  <g><circle cx="80" cy="76" r="11" fill="#ffd166"/><circle cx="180" cy="98" r="11" fill="#ef6f6c"/><circle cx="290" cy="90" r="11" fill="#7bd389"/><circle cx="400" cy="58" r="11" fill="#ffd166"/><circle cx="510" cy="28" r="11" fill="#6ec5ff"/><circle cx="620" cy="24" r="11" fill="#ef6f6c"/><circle cx="725" cy="40" r="11" fill="#7bd389"/></g>
+  <g>
+    <circle cx="170" cy="215" r="34" fill="#f6cfae"/><path d="M136 212a34 34 0 0 1 68 0q-34-18-68 0z" fill="#3b2a2a"/><path d="M118 330q0-78 52-78t52 78z" fill="#ef6f6c"/>
+    <circle cx="323" cy="205" r="34" fill="#f2c39c"/><path d="M289 205a34 34 0 0 1 68 0l0 32q-10-34-34-38-24 4-34 38z" fill="#6b4226"/><path d="M271 330q0-88 52-88t52 88z" fill="#7bd389"/>
+    <circle cx="477" cy="205" r="34" fill="#f6cfae"/><path d="M443 200a34 34 0 0 1 68 0q-20-8-34-20-14 14-34 20z" fill="#222"/><path d="M425 330q0-88 52-88t52 88z" fill="#ffd166"/>
+    <circle cx="630" cy="215" r="34" fill="#f2c39c"/><path d="M596 214a34 34 0 0 1 68 0q-34-22-68 0z" fill="#8a5a3c"/><path d="M578 330q0-78 52-78t52 78z" fill="#6ec5ff"/>
+  </g>
+  <g fill="#3a2b2b"><circle cx="159" cy="218" r="3.5"/><circle cx="181" cy="218" r="3.5"/><circle cx="312" cy="212" r="3.5"/><circle cx="334" cy="212" r="3.5"/><circle cx="466" cy="212" r="3.5"/><circle cx="488" cy="212" r="3.5"/><circle cx="619" cy="218" r="3.5"/><circle cx="641" cy="218" r="3.5"/></g>
+  <g fill="none" stroke="#a24b3f" stroke-width="3" stroke-linecap="round"><path d="M162 229q8 7 16 0"/><path d="M315 223q8 7 16 0"/><path d="M469 223q8 7 16 0"/><path d="M622 229q8 7 16 0"/></g>
+  <rect x="70" y="318" width="660" height="26" rx="13" fill="#e9c79b"/><rect x="100" y="344" width="600" height="76" fill="#c99a68"/>
+  <ellipse cx="400" cy="316" rx="78" ry="13" fill="#fff"/><rect x="350" y="272" width="100" height="40" rx="8" fill="#fff4e6"/><rect x="350" y="272" width="100" height="13" rx="6" fill="#ff9aa2"/>
+  <g fill="#fff"><rect x="372" y="248" width="7" height="24"/><rect x="397" y="248" width="7" height="24"/><rect x="422" y="248" width="7" height="24"/></g><g fill="#ffd166"><ellipse cx="375" cy="240" rx="5" ry="8"/><ellipse cx="400" cy="240" rx="5" ry="8"/><ellipse cx="425" cy="240" rx="5" ry="8"/></g>
+  <g fill="#f7b267"><path d="M232 288h34l-5 32h-24z"/><path d="M534 288h34l-5 32h-24z"/></g><g fill="#fff"><rect x="230" y="282" width="38" height="9" rx="4.5"/><rect x="532" y="282" width="38" height="9" rx="4.5"/></g>
+</svg>

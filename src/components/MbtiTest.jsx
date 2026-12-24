@@ -1,19 +1,30 @@
 import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { Link } from 'react-router-dom';
+import { MBTI_YEAR_END } from '../data/mbtiYearEnd';
 
+// 20문항: 지표마다 5문항(홀수)이라 동점이 나오지 않는다. 지표가 이어지지 않게 섞어 둠
 const QUESTIONS = [
+  { q: "송년회에서 2차 이야기가 나왔다. 나의 속마음은?", a: ["좋지! 이제부터 시작이다", "오늘 즐거웠다, 이제 집에 가자"], type: ["E", "I"] },
+  { q: "화제의 디저트를 처음 봤을 때 먼저 드는 생각은?", a: ["무슨 맛이고 얼마일까?", "왜 떴을까, 다음엔 뭐가 뜰까?"], type: ["S", "N"] },
+  { q: "친구가 '올해 너무 힘들었어'라고 말하면...", a: ["뭐가 제일 힘들었는지 이유를 묻는다", "고생 많았다고 먼저 토닥인다"], type: ["T", "F"] },
+  { q: "연말 약속을 잡을 때...", a: ["날짜와 장소, 예약까지 미리 끝낸다", "일단 만나서 끌리는 곳으로 간다"], type: ["J", "P"] },
   { q: "새로운 사람들과 어울리는 파티에 가면...", a: ["에너지가 솟구친다", "빨리 집에 가고 싶어진다"], type: ["E", "I"] },
-  { q: "주말에 약속이 없으면...", a: ["무료하고 답답하다", "여유롭고 행복하다"], type: ["E", "I"] },
-  { q: "모임에서 나는 주로...", a: ["대화를 주도하는 편이다", "주로 듣는 편이다"], type: ["E", "I"] },
   { q: "영화나 소설을 볼 때...", a: ["현실적인 스토리가 좋다", "상상력을 자극하는 판타지가 좋다"], type: ["S", "N"] },
-  { q: "길을 찾을 때...", a: ["지도나 표지판을 꼼꼼히 본다", "대략적인 방향만 보고 감으로 간다"], type: ["S", "N"] },
-  { q: "사과를 보면 드는 생각은?", a: ["빨갛고 맛있겠다 (사실)", "뉴턴, 스티브 잡스, 백설공주 (연상)"], type: ["S", "N"] },
-  { q: "친구가 고민을 털어놓을 때...", a: ["해결책을 제시해준다", "공감해주고 위로해준다"], type: ["T", "F"] },
   { q: "결정을 내릴 때 중요한 건...", a: ["객관적인 사실과 논리", "상황과 사람들의 감정"], type: ["T", "F"] },
-  { q: "나를 더 기쁘게 하는 말은?", a: ["'너 진짜 똑똑하다'", "'너 진짜 따뜻한 사람이다'"], type: ["T", "F"] },
   { q: "여행을 갈 때...", a: ["시간 단위로 계획을 짠다", "비행기 표만 끊고 떠난다"], type: ["J", "P"] },
+  { q: "주말에 약속이 없으면...", a: ["무료하고 답답하다", "여유롭고 행복하다"], type: ["E", "I"] },
+  { q: "AI에게 질문할 때 나는...", a: ["필요한 조건과 사실을 구체적으로 적는다", "'만약에~'로 시작하는 엉뚱한 질문을 던진다"], type: ["S", "N"] },
+  { q: "선물이 내 취향이 아닐 때...", a: ["다음을 위해 솔직하게 취향을 말한다", "고른 마음이 고마워 잘 쓰겠다고 말한다"], type: ["T", "F"] },
   { q: "과제를 할 때...", a: ["미리미리 계획적으로 한다", "마감 직전에 몰아서 한다"], type: ["J", "P"] },
+  { q: "모임에서 나는 주로...", a: ["대화를 주도하는 편이다", "주로 듣는 편이다"], type: ["E", "I"] },
+  { q: "길을 찾을 때...", a: ["지도나 표지판을 꼼꼼히 본다", "대략적인 방향만 보고 감으로 간다"], type: ["S", "N"] },
+  { q: "친구가 고민을 털어놓을 때...", a: ["해결책을 제시해준다", "공감해주고 위로해준다"], type: ["T", "F"] },
+  { q: "새해 목표를 세운다면...", a: ["항목과 기한을 나눠 적어 둔다", "큰 방향만 정하고 살면서 맞춘다"], type: ["J", "P"] },
+  { q: "쉬는 날 친구에게 갑자기 전화가 오면...", a: ["반갑게 받아 한참 수다를 떤다", "메시지로 무슨 일인지 먼저 물어본다"], type: ["E", "I"] },
+  { q: "사과를 보면 드는 생각은?", a: ["빨갛고 맛있겠다 (사실)", "뉴턴, 스티브 잡스, 백설공주 (연상)"], type: ["S", "N"] },
+  { q: "나를 더 기쁘게 하는 말은?", a: ["'너 진짜 똑똑하다'", "'너 진짜 따뜻한 사람이다'"], type: ["T", "F"] },
   { q: "일과 후의 계획은...", a: ["대략이라도 정해져 있다", "그때그때 내키는 대로 한다"], type: ["J", "P"] }
 ];
 
@@ -273,6 +284,7 @@ const MbtiTest = () => {
   if (showResult) {
     const resKey = calculateResult();
     const result = DESCRIPTIONS[resKey];
+    const yearEnd = MBTI_YEAR_END[resKey];
 
     return (
       <div className="test-wrapper animate-in" style={{ borderRadius: '16px', overflow: 'hidden' }}>
@@ -364,6 +376,32 @@ const MbtiTest = () => {
             </div>
           </div>
 
+          {/* 2026 연말 모드 (src/data/mbtiYearEnd.js) */}
+          <div style={{ background: '#f3f8f4', borderRadius: '14px', padding: '20px', marginBottom: '24px' }}>
+            <h4 style={{ fontWeight: 800, fontSize: '1rem', margin: '0 0 16px', textAlign: 'center' }}>
+              🎄 {resKey}의 2026 연말 모드
+            </h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', textAlign: 'left' }}>
+              {[
+                ['🥂 송년회에서 나는', yearEnd.party, '#c0392b'],
+                ['🤖 AI를 쓸 때 나는', yearEnd.ai, '#2980b9'],
+                ['🐑 2027년 한 줄 처방', yearEnd.tip, '#2d7a4f'],
+              ].map(([label, text, color]) => (
+                <div key={label} style={{ background: '#fff', borderRadius: '10px', padding: '12px' }}>
+                  <p style={{ fontWeight: 700, fontSize: '0.88rem', margin: '0 0 4px', color }}>{label}</p>
+                  <p style={{ fontSize: '0.86rem', color: '#555', margin: 0, lineHeight: 1.6 }}>{text}</p>
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: '0.84rem', margin: '14px 0 0', textAlign: 'center', lineHeight: 1.9 }}>
+              <Link to="/blog/15" style={{ color: 'var(--accent-color)' }}>유형별 송년회 생존법</Link>
+              {' · '}
+              <Link to="/blog/16" style={{ color: 'var(--accent-color)' }}>유형별 AI 사용법</Link>
+              {' · '}
+              <Link to="/blog/17" style={{ color: 'var(--accent-color)' }}>유형별 새해 계획</Link>
+            </p>
+          </div>
+
           {/* 공유 버튼 */}
           <ShareButtons
             shareText={`나의 MBTI는 ${resKey} ${result.title}!\n${result.desc}`}
@@ -392,7 +430,7 @@ const MbtiTest = () => {
     return (
       <div className="test-intro animate-in">
         <h1 className="intro-title">MBTI 성격 유형 테스트</h1>
-        <p className="intro-subtitle">나는 어떤 사람일까? 12문항으로 알아보는 성격 유형 검사</p>
+        <p className="intro-subtitle">나는 어떤 사람일까? 20문항으로 알아보는 성격 유형 검사</p>
 
         <div className="intro-section">
           <h2>MBTI란 무엇인가?</h2>
@@ -424,8 +462,14 @@ const MbtiTest = () => {
 
         <div className="intro-section">
           <h2>검사 방법 및 유의사항</h2>
-          <p>총 12개 문항으로 구성되어 있으며, 각 문항에서 자신의 평소 성향에 더 가까운 답을 선택해주세요. 정답이 없으니 '이상적인 나'가 아닌 '실제 나'를 기준으로 솔직하게 선택하는 것이 중요합니다. 검사 소요 시간은 약 2~3분입니다.</p>
+          <p>총 20개 문항으로 구성되어 있으며, 각 문항에서 자신의 평소 성향에 더 가까운 답을 선택해주세요. 정답이 없으니 '이상적인 나'가 아닌 '실제 나'를 기준으로 솔직하게 선택하는 것이 중요합니다. 검사 소요 시간은 약 3분입니다.</p>
           <p>MBTI 결과는 참고용이며 절대적인 성격 판단의 기준이 아닙니다. 같은 유형이라도 개인의 경험과 환경에 따라 전혀 다른 사람이 될 수 있습니다. 결과를 통해 '나는 왜 이런 상황에서 이렇게 반응할까?'를 이해하는 출발점으로 활용해보세요.</p>
+        </div>
+
+        <div className="intro-section">
+          <h2>🎄 2026 연말 업데이트</h2>
+          <p>문항을 12개에서 20개로 늘려 지표마다 5문항씩 살펴봐요. 송년회, 화제의 디저트, AI에게 질문하는 습관처럼 요즘 일상에서 고르기 쉬운 상황을 더했어요.</p>
+          <p>결과에는 유형별 '2026 연말 모드'가 새로 생겼어요. 송년회에서의 내 모습, AI를 쓰는 방식, 2027년을 위한 한 줄 처방까지 함께 확인해 보세요.</p>
         </div>
 
         <button className="btn-start" onClick={() => setStarted(true)}>
