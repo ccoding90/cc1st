@@ -30,7 +30,7 @@ const StoneMonster2Game = () => {
         <p style={{ margin: '0 0 10px' }}>{NAMES.hero}가 되어 {NAMES.village}에서 출발해 화염맵, 숲지대맵, 겨울맵을 지나는 도트 액션 모험이에요. 길에서 만난 스톤몬을 타고 고유 스킬로 바위와 용암, 가시 굴을 돌파하세요.</p>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           <li><strong>휴대폰:</strong> 화면 아래 버튼으로 이동, 점프, 스킬, 탑승, 교체</li>
-          <li><strong>PC:</strong> 이동 A D 또는 ◀ ▶, 점프 Space, 탑승 E, 스킬 K 또는 Shift, 교체 Q</li>
+          <li><strong>PC:</strong> 이동 A D 또는 ◀ ▶, 점프 Space, 탑승 E, 스킬 K 또는 Shift, 교체 Q, 전체화면 F</li>
           <li><strong>대결:</strong> 조련사를 이기면 상대 스톤몬을 잡아먹고 강해져요. 지면 {NAMES.village}부터 다시 시작!</li>
           <li><strong>저장:</strong> 깃발에 닿을 때마다 이 기기에 저장돼요</li>
         </ul>
