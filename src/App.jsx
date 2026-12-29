@@ -22,6 +22,7 @@ import EmotionTypeTest from './components/EmotionTypeTest';
 import GoalkeeperGame from './components/GoalkeeperGame';
 import ThreeJoGame from './components/ThreeJoGame';
 import StoneMonsterGame from './components/StoneMonsterGame';
+import StoneMonster2Loader from './components/StoneMonster2Loader';
 import CoffeeBetGame from './components/CoffeeBetGame';
 import CoffeeGamePage from './components/CoffeeGamePage';
 import QrDuelGame from './components/QrDuelGame';
@@ -105,6 +106,7 @@ const App = () => {
             <Route path="/goalkeeper-game" element={<GoalkeeperGame />} />
             <Route path="/three-jo-game" element={<ThreeJoGame />} />
             <Route path="/stone-monster" element={<StoneMonsterGame />} />
+            <Route path="/stone-monster-2" element={<StoneMonster2Loader />} />
             <Route path="/coffee-bet" element={<CoffeeBetGame />} />
             <Route path="/coffee-bet/qr" element={<QrDuelGame />} />
             <Route path="/coffee-bet/:gameId" element={<CoffeeGamePage />} />
