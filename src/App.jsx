@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
 import { getPageMeta } from './data/seoMeta';
 import MbtiTest from './components/MbtiTest';
@@ -38,6 +38,9 @@ import { ArticleDetail } from './components/ArticleBlog';
 import NotFound from './components/NotFound';
 import { INSIGHT_POSTS } from './data/insightPosts';
 import { BLOG_POSTS } from './data/blogPosts';
+
+// 게임 코드가 커서 들어갈 때만 내려받는다
+const StoneMonster2Game = lazy(() => import('./components/StoneMonster2Game'));
 
 // 화면 이동 시 제목 · description · canonical · OG를 현재 페이지 정보로 갱신 (src/data/seoMeta.js)
 const setTag = (selector, attr, value) => {
@@ -105,6 +108,7 @@ const App = () => {
             <Route path="/goalkeeper-game" element={<GoalkeeperGame />} />
             <Route path="/three-jo-game" element={<ThreeJoGame />} />
             <Route path="/stone-monster" element={<StoneMonsterGame />} />
+            <Route path="/stone-monster-2" element={<Suspense fallback={<p style={{ textAlign: 'center', padding: 60 }}>🥚 돌알을 깨우는 중…</p>}><StoneMonster2Game /></Suspense>} />
             <Route path="/coffee-bet" element={<CoffeeBetGame />} />
             <Route path="/coffee-bet/qr" element={<QrDuelGame />} />
             <Route path="/coffee-bet/:gameId" element={<CoffeeGamePage />} />

@@ -8,7 +8,10 @@ const GameHub = () => {
       <h1 style={{ fontSize: '28px', fontWeight: 800, marginBottom: '30px' }}>게임 센터</h1>
       <div style={{ display: 'grid', gap: '20px', maxWidth: '400px', margin: '0 auto' }}>
         <Link to="/stone-monster" style={{ ...gameButtonStyle, background: '#2a1e2e', color: '#ffd166' }}>
-          🦖 스톤몬스터 <span style={{ fontSize: 12, color: '#ff8a8a' }}>NEW · 포식 진화 RPG</span>
+          🦖 스톤몬스터 <span style={{ fontSize: 12, color: '#ff8a8a' }}>포식 진화 RPG</span>
+        </Link>
+        <Link to="/stone-monster-2" style={{ ...gameButtonStyle, background: '#1f5a50', color: '#ffe8b0' }}>
+          🦕 스톤몬스터2 <span style={{ fontSize: 12, color: '#8af0d0' }}>NEW · 도트 액션 모험</span>
         </Link>
         <Link to="/year-end-quiz-2026" style={gameButtonStyle}>
           📝 2026 트렌드 연말고사 <span style={{ fontSize: 12, color: '#c0392b' }}>NEW · 10문제 퀴즈</span>
