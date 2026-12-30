@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ShareButtons from './ShareButtons';
 import { mountGame } from './stonemon2/mount.js';
 import { NAMES } from './stonemon2/config.js';
+import { newRun, newMon } from './stonemon2/sim.js';
 
 // 🦕 스톤몬스터2 — 도트 횡스크롤 액션 어드벤처. 게임 본체는 stonemon2/ (캔버스 하나로 그림), 여기는 페이지 틀만 담당한다
 const URL = 'https://cc1st.pages.dev/stone-monster-2';
@@ -14,6 +15,8 @@ const StoneMonster2Game = () => {
   useEffect(() => {
     const onShare = (text) => { navigator.clipboard?.writeText(`${text}\n나도 해보기 👉 ${URL}`).catch(() => {}); };
     const m = mountGame(host.current, { onShare });
+    const q = /^#f(\d+)$/.exec(window.location.hash); // 시험 전용: 대결 바로 열기
+    if (q) { const lv = +q[1], T = m.game.test; T.enter({ ...newRun(7), stage: [0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 6][lv], wins: lv, team: [1, 4, 3].map(newMon) }); const w = setInterval(() => { if (T.mode === 'play') { clearInterval(w); T.fight(T.g.ents.find((e) => e.kind === 'trainer' && e.lv === lv)); T.cv.focus(); } }, 100); }
     const fit = () => setTall(window.innerHeight > window.innerWidth);
     window.addEventListener('resize', fit);
     return () => { window.removeEventListener('resize', fit); m.destroy(); };
