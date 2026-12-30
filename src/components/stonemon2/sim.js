@@ -1,7 +1,7 @@
 // ⚙️ 횡스크롤 규칙 엔진 (화면 · 소리와 분리된 순수 계산). 1초에 60번 step(g, input) 을 부른다.
 //  화면에 알릴 일은 g.ev 에 쌓는다: { type:'sfx'|'fx'|'battle'|'clear'|'say'|'retry'|'befriend'|'egg'|'saved' ... }
 import { STAGES, T, TS, ROWS, isSolid, isLiquid, isOneWay, isIcy } from './stages.js';
-import { SPECIES, SKILL, POOLS, STARTERS, rideStat } from './species.js';
+import { SPECIES, SKILL, POOLS, STARTERS, rideStat, idOf } from './species.js';
 
 export const FOOT = { w: 10, h: 20 };
 export const RIDE = { w: 18, h: 28 };
@@ -14,7 +14,7 @@ export function rand(g) { // 저장 가능한 난수
 const choose = (g, a) => a[Math.floor(rand(g) * a.length)];
 
 export function newRun(seed = 1 + Math.floor(Math.random() * 2e9)) {
-  return { seed, stage: 0, hearts: 5, maxHearts: 5, team: [], cur: 0, eaten: 0, wins: 0, pow: 0, frames: 0, falls: 0 };
+  return { seed, stage: 0, hearts: 5, maxHearts: 5, team: [], cur: 0, eaten: 0, wins: 0, pow: 0, frames: 0, falls: 0, seen: [] };
 }
 export function newMon(sid) { return { sid, hp: 100, els: [], ate: 0 }; }
 
@@ -22,7 +22,7 @@ export function newMon(sid) { return { sid, hp: 100, els: [], ate: 0 }; }
 export function loadStage(run, cp = -1, doneTrainers = []) {
   const st = STAGES[run.stage]();
   const g = {
-    ...run, team: run.team.map((m) => ({ ...m, els: [...m.els] })), w: st.w, theme: st.theme, name: st.name, sub: st.sub, t: 0, tiles: new Uint8Array(st.w * ROWS),
+    ...run, seen: [...(run.seen || [])], team: run.team.map((m) => ({ ...m, els: [...m.els] })), areas: st.areas, w: st.w, theme: st.theme, name: st.name, sub: st.sub, t: 0, tiles: new Uint8Array(st.w * ROWS),
     temp: [], shots: [], ev: [], cp, doneTrainers: [...doneTrainers],
     p: { x: st.start * TS, y: 0, vx: 0, vy: 0, w: FOOT.w, h: FOOT.h, face: 1, ground: false, coyote: 0, buf: 0, hang: null, hangCd: 0, climb: 0, vine: -1, vineCd: 0, ride: false, inv: 0, cd: 0, dash: 0, shield: 0, surf: 0, air: 0, glide: false, drop: 0, run: 0, hurt: 0, freeze: 0, on: -1 },
     safe: null, gust: 0,
@@ -39,6 +39,8 @@ export function loadStage(run, cp = -1, doneTrainers = []) {
     if (e.kind === 'vine') { o.a = 0.5; o.va = 0; o.t = e.phase; }
     if (e.kind === 'crumble') { o.y0 = e.y; }
     if (e.kind === 'icicle') { o.y0 = e.y; }
+    if (e.kind === 'frozen') o.sid = idOf(e.sid);
+    if (e.kind === 'scene') o.s = g.seen.includes(e.tale) ? 1 : 0;
     return o;
   });
   if (g.team.length) openFence(g);
@@ -51,8 +53,8 @@ export function loadStage(run, cp = -1, doneTrainers = []) {
 }
 function groundY(g, x) { const tx = Math.floor(x / TS); for (let r = 0; r < ROWS; r++) if (isSolid(tile(g, tx, r)) && !isSolid(tile(g, tx, r - 1)) && r > 4) return r * TS; return 14 * TS; }
 export function runOf(g) { // 스테이지를 넘어 이어지는 기록만
-  const { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls } = g;
-  return { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls };
+  const { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls, seen } = g;
+  return { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls, seen };
 }
 export const tile = (g, x, y) => (x < 0 || x >= g.w ? T.SOLID : y < 0 ? (g.tiles[x] === T.SOLID ? T.SOLID : T.AIR) : y >= ROWS ? T.AIR : g.tiles[y * g.w + x]);
 const setT = (g, x, y, v) => { if (x >= 0 && x < g.w && y >= 0 && y < ROWS) g.tiles[y * g.w + x] = v; };
@@ -112,7 +114,7 @@ function hurt(g, kind, { respawn = false } = {}) {
   sfx(g, 'hurt'); fx(g, 'hit', p.x + p.w / 2, p.y + p.h / 2);
   if (g.hearts <= 0) { g.ev.push({ type: 'retry' }); p.freeze = 9999; return; }
   if (respawn) {
-    g.falls++;
+    g.falls++; for (const e of g.ents) if (e.kind === 'chase' && e.s === 1) e.cx = Math.min(e.cx, g.safe.x - 150);
     p.x = g.safe.x; p.y = g.safe.y - p.h; p.vx = 0; p.vy = 0; p.freeze = 26; p.dash = 0; p.surf = 0; p.glide = false; p.on = -1;
     fx(g, 'poof', p.x + p.w / 2, p.y + p.h / 2);
   } else { p.vx = -p.face * 1.6; p.vy = -2.6; p.ground = false; }
@@ -341,6 +343,15 @@ export function stepEnts(g, I) {
       case 'icicle':
         if (e.s === 0) { if (Math.abs(e.x + 8 - cx) < 30 && p.y > e.y) { e.s = 1; e.t = 0; sfx(g, 'crack'); } } else if (e.s === 1) { if (++e.t > 24) { e.s = 2; e.vy = 0; } } else if (e.s === 2) { e.vy = Math.min(7, e.vy + 0.36); e.y += e.vy; if (overlap(p, e.x + 4, e.y, 8, 20)) { hurt(g, 'cold'); e.s = 3; e.t = 0; fx(g, 'ice', e.x + 8, e.y + 14); } else if (isSolid(tile(g, Math.floor((e.x + 8) / TS), Math.floor((e.y + 18) / TS)))) { e.s = 3; e.t = 0; fx(g, 'ice', e.x + 8, e.y + 14); if (!far) sfx(g, 'ice'); } } else if (++e.t > 190) { e.s = 0; e.y = e.y0; }
         break;
+      case 'scene': if (!e.s && p.ground && p.freeze <= 0 && cx > e.x && cx < e.x + 160) { e.s = 1; if (!g.seen.includes(e.tale)) { g.seen.push(e.tale); g.ev.push({ type: 'scene', id: e.tale }); } } break;
+      case 'shard': if (!e.s && overlap(p, e.x - 2, e.y - 8, 20, 20)) { e.s = 1; sfx(g, 'shard'); fx(g, 'heal', e.x + 8, e.y); g.ev.push({ type: 'shard', id: e.tale }); } break;
+      case 'shroom': if (e.t > 0) e.t--; if (p.freeze <= 0 && p.vy >= 0 && p.vine < 0 && !p.hang && overlap(p, e.x - 3, e.y - 10, 22, 10)) { p.vy = -e.pow; p.ground = false; p.coyote = 0; p.lift = 1; p.dash = 0; e.t = 22; sfx(g, 'boing'); fx(g, 'sk_bounce', e.x + 8, e.y - 10); } break;
+      case 'chase': { // 뒤에서 밀려오는 안개 · 눈사태
+        if (e.s === 0 && p.freeze <= 0 && cx > e.x && cx < e.x1) { e.s = 1; e.cx = e.x - 210; sfx(g, 'rumble'); g.ev.push({ type: 'chase', look: e.look }); }
+        if (e.s !== 1) break; if (cx > e.x1) { e.s = 2; g.ev.push({ type: 'chaseEnd', look: e.look }); break; }
+        if (p.freeze <= 0) e.cx = Math.max(e.cx + e.v, cx - 250); if (g.t % 50 === 0) sfx(g, 'rumble');
+        if (p.freeze <= 0 && e.cx > p.x + 4) { e.cx = e.x - 230; g.safe = { x: e.x - 8, y: groundY(g, e.x) }; hurt(g, 'chase', { respawn: true }); e.cx = e.x - 230; } break;
+      }
       case 'wind': if (cx > e.x && cx < e.x1) { const c = g.t % e.period; const k = c < 110 ? 0 : c < 135 ? (c - 110) / 25 : c < 235 ? 1 : Math.max(0, 1 - (c - 235) / 25); g.gust = k * e.dir; e.k = k; if (c === 112) sfx(g, 'wind'); } else e.k = 0; break;
       case 'trainer': if (!e.done && !e.lock && p.freeze <= 0 && e.x - (p.x + p.w) < 26 && e.x > p.x && p.ground) { e.lock = true; p.vx = 0; g.ev.push({ type: 'battle', id: e.id }); } else if (e.done && e.s < 60) e.s++; break;
       case 'goal': if (!e.s && overlap(p, e.x + 2, e.y - 40, 26, 40)) { e.s = 1; p.vx = 0; p.freeze = 9999; g.ev.push({ type: 'clear' }); } break;

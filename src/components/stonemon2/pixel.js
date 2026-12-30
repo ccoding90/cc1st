@@ -11,7 +11,7 @@
 //
 // 사용: drawMonster(ctx, look, x, y, size, { t, flip }) / monsterCanvas(look, { frame, silhouette, white })
 //  look = { sid, atk, def, hp (각성 단계 0~3), els: [습득 속성], shiny, alpha } — monster.js 의 lookOf(m)
-import { SPECIES, ELEMENTS, isBigSprite } from './species.js';
+import { SPECIES, ELEMENTS } from './species.js';
 
 // ───────── 색 유틸 ─────────
 const hex2rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -717,12 +717,12 @@ function toCanvas(pix, n) {
 
 // ───────── 종 설정 (무늬 · 눈매 · 체형) — 도감 번호로 결정되는 고유 개성 ─────────
 const PATTERNS = ['none', 'stripes', 'spots', 'saddle', 'none', 'bands'];
-function speciesStyle(sp) {
+function speciesStyle(sp, res = 32) {
   const rnd = seeded(sp.id * 131 + 7);
   const pattern = sp.id === 66 || sp.id === 67 ? 'stripes' : PATTERNS[Math.floor(rnd() * PATTERNS.length)];
   const fierce = sp.base.atk > sp.base.def + 2 || sp.trait === 'jaw' || sp.trait === 'crit' || sp.trait === 'rage';
-  const big = isBigSprite(sp.id);
-  const sz = Math.max(0.84, Math.min(1.06, big ? sp.size / 1.38 : sp.size / 1.02));
+  const big = res > 32;
+  const sz = Math.max(0.84, Math.min(1.06, sp.size / 1.02));
   const hs = [1.2, 1.04, 0.96][Math.min(2, (sp.evo || 1) - 1)] * (0.96 + rnd() * 0.08);
   const bs = [0.9, 1, 1.06][Math.min(2, (sp.evo || 1) - 1)] * (0.95 + rnd() * 0.08);
   return { pattern, fierce, big, sz, hs, bs, seed: rnd };
@@ -730,8 +730,8 @@ function speciesStyle(sp) {
 
 // 한 프레임의 영역 매트릭스를 그린다 (frame 1 = 숨 들이쉼: 상체 1px 아래로)
 function buildGrid(sp, o, frame) {
-  const st = speciesStyle(sp);
-  const n = st.big ? 48 : 32;
+  const n = o.n || 32; // 해상도: 필드 32, 대결 48, 도감 · 대장 64
+  const st = speciesStyle(sp, n);
   const g = new Grid(n);
   g.sz = st.sz;
   const k = g.k * g.sz;
@@ -765,9 +765,8 @@ function cacheGet(key, make) {
   if (CACHE.size > CACHE_MAX) CACHE.delete(CACHE.keys().next().value);
   return v;
 }
-const lookKey = (L) => `${L.sid}|${L.atk || 0}${L.def || 0}${L.hp || 0}|${(L.els || []).join(',')}|${L.shiny ? 1 : 0}`;
+const lookKey = (L) => `${L.sid}|${L.n || 32}|${L.atk || 0}${L.def || 0}${L.hp || 0}|${(L.els || []).join(',')}|${L.shiny ? 1 : 0}`;
 
-export const spriteSize = (sid) => (isBigSprite(sid) ? 48 : 32);
 
 // 스프라이트 한 장 (Offscreen Canvas, 캐시) — frame 0/1, silhouette(도감 미발견), white(진화 섬광)
 export function monsterCanvas(look, { frame = 0, silhouette = false, white = false } = {}) {
@@ -775,9 +774,9 @@ export function monsterCanvas(look, { frame = 0, silhouette = false, white = fal
   const sp = SPECIES[L.sid];
   if (!sp) return makeCanvas(32, 32);
   const mode = silhouette ? 'silhouette' : white ? 'white' : 'color';
-  const key = `spr|${lookKey(mode === 'color' ? L : { sid: L.sid })}|${frame}|${mode}`;
+  const key = `spr|${lookKey(mode === 'color' ? L : { sid: L.sid, n: L.n })}|${frame}|${mode}`;
   return cacheGet(key, () => {
-    const { g, n } = buildGrid(sp, mode === 'color' ? L : { sid: L.sid }, frame);
+    const { g, n } = buildGrid(sp, mode === 'color' ? L : { sid: L.sid, n: L.n }, frame);
     return toCanvas(paint(g, sp, mode === 'color' ? L : {}, mode), n);
   });
 }

@@ -120,7 +120,7 @@ export const POOLS = {
     [pick((s) => s.el === 'primal' && s.tier === 1)],
     [pick((s) => s.el === 'fire' && s.tier <= 2), [idOf('화염랩터')]],
     [pick((s) => (s.el === 'grass' || s.el === 'poison') && s.tier <= 2), [idOf('버섯고')]],
-    [pick((s) => s.el === 'ice' && s.tier <= 3 && s.name !== '빙결맘모스'), [idOf('빙결맘모스')]],
+    [pick((s) => s.el === 'ice' && s.tier <= 3 && s.name !== '빙결맘모스'), [idOf('빙결맘모스')], [idOf('백야')]],
   ],
   wild: { // 스킬 종류별: 관문 앞에서 그 관문을 뚫을 수 있는 친구가 나온다
     glide: [idOf('프테리'), idOf('솔바람'), ...pick((s) => s.skill === 'glide' && s.gen === 1 && s.tier <= 2)],
@@ -129,6 +129,8 @@ export const POOLS = {
     shield: pick((s) => s.skill === 'shield' && s.tier <= 2 && ['grass', 'earth', 'primal'].includes(s.el)),
     fire: pick((s) => s.skill === 'fire' && s.tier <= 2),
     freeze: pick((s) => s.skill === 'freeze' && s.tier <= 2),
+    surf: pick((s) => s.skill === 'surf' && s.tier <= 2),
+    blink: pick((s) => s.skill === 'blink' && s.tier <= 2),
   },
 };
 // 이 버전에서 실제로 만나고 탈 수 있는 종

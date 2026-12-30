@@ -28,11 +28,12 @@ const StoneMonster2Game = () => {
       <section style={info}>
         <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>🦕 스톤몬스터2</h1>
         <p style={{ margin: '0 0 10px' }}>{NAMES.hero}가 되어 {NAMES.village}에서 출발해 화염맵, 숲지대맵, 겨울맵을 지나는 도트 액션 모험이에요. 길에서 만난 스톤몬을 타고 고유 스킬로 바위와 용암, 가시 굴을 돌파하세요.</p>
+        <p style={{ margin: '0 0 10px' }}>숲이 얼어붙고, 돌알로 돌아간 스톤몬들이 깨어나지 않아요. 숨은 기억 조각 6개를 모아 얼음왕의 사연을 밝히고, 마지막 선택으로 두 가지 결말을 만나 보세요.</p>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           <li><strong>휴대폰:</strong> 화면 아래 버튼으로 이동, 점프, 스킬, 탑승, 교체</li>
           <li><strong>PC:</strong> 이동 A D 또는 ◀ ▶, 점프 Space, 탑승 E, 스킬 K 또는 Shift, 교체 Q, 전체화면 F</li>
           <li><strong>대결:</strong> 조련사를 이기면 상대 스톤몬을 잡아먹고 강해져요. 지면 {NAMES.village}부터 다시 시작!</li>
-          <li><strong>저장:</strong> 깃발에 닿을 때마다 이 기기에 저장돼요</li>
+          <li><strong>저장:</strong> 깃발에 닿을 때마다 이 기기에 저장되고, 하트가 다 닳으면 마지막 깃발에서 다시 해요</li>
         </ul>
         <p style={{ margin: '12px 0 0' }}><Link to="/stone-monster" style={{ color: '#c62828', fontWeight: 700 }}>🦖 1편 스톤몬스터 하러 가기</Link></p>
       </section>

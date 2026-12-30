@@ -19,6 +19,7 @@ function noise(dur, { vol = 0.07, lp = 2500, at = 0, rate = 4 } = {}) {
 }
 const seq = (ns, st = 0.07, o = {}) => ns.forEach((n, i) => n && note(n, st * 1.4, { ...o, at: i * st }));
 const S = {
+  shard: () => seq([1047, 1319, 1568, 2093], 0.09, { type: 'triangle', vol: 0.06 }), boing: () => { note(180, 0.26, { to: 760, type: 'triangle', vol: 0.1 }); note(360, 0.2, { to: 1200, vol: 0.025 }); }, rumble: () => { noise(0.7, { lp: 260, vol: 0.16, rate: 2 }); note(48, 0.6, { to: 34, type: 'sine', vol: 0.12 }); }, roar: () => { noise(0.9, { lp: 800, vol: 0.16, rate: 7 }); note(150, 0.9, { to: 58, type: 'sawtooth', vol: 0.07 }); }, thaw: () => seq([1319, 0, 1568, 0, 2093, 0, 2637], 0.12, { type: 'sine', vol: 0.06 }), blip: () => note(520, 0.03, { type: 'triangle', vol: 0.03 }), blipl: () => note(300, 0.035, { type: 'triangle', vol: 0.04 }), bliph: () => note(860, 0.03, { type: 'triangle', vol: 0.025 }), slash: () => noise(0.12, { lp: 5200, rate: 1, vol: 0.09 }),
   jump: () => note(300, 0.13, { to: 620, vol: 0.045 }), flap: () => { noise(0.09, { lp: 900 }); note(420, 0.1, { to: 760, type: 'triangle' }); }, land: () => noise(0.06, { lp: 700, vol: 0.05 }),
   grab: () => note(520, 0.05, { type: 'triangle' }), climb: () => seq([392, 523], 0.05, { type: 'triangle' }), mount: () => seq([392, 587], 0.06), dismount: () => seq([523, 349], 0.06, { type: 'triangle' }),
   hurt: () => { note(320, 0.22, { to: 90, type: 'sawtooth' }); noise(0.12); }, flag: () => seq([523, 659, 784, 1047], 0.07), heal: () => seq([784, 988, 1319], 0.06, { type: 'triangle', vol: 0.07 }), friend: () => seq([523, 659, 784, 0, 784, 1047], 0.08),
@@ -32,17 +33,36 @@ export function sfx(name) {
   if (S[name]) return S[name]();
   if (name.startsWith('el_')) { const e = name.slice(3); return ({ fire: S.sk_fire, ice: S.sk_freeze, thunder: S.sk_blink, wind: S.sk_glide, earth: S.sk_quake, water: S.sk_surf, poison: S.sk_bounce, grass: S.break }[e] || S.bite)(); }
 }
-// 배경 음악: [멜로디, 베이스] 16칸 반복 (반음 번호, 0 = 쉼)
+// ───── 배경 음악 ───── 화음 진행 + 멜로디 + 베이스 + 잔잔한 분산화음, 메아리를 섞어 넓게 들리게 한다
+//  [한 칸 길이(ms), 화음 4개(근음, 장0·단1), 멜로디 32칸(0 = 쉼), 음색]
 const TUNE = {
-  village: [150, [72, 0, 76, 79, 0, 76, 74, 0, 72, 0, 74, 76, 0, 74, 67, 0], [48, 0, 0, 55, 53, 0, 0, 55]],
-  volcano: [128, [57, 0, 60, 57, 0, 63, 62, 0, 57, 0, 60, 64, 63, 0, 60, 0], [33, 33, 0, 33, 36, 36, 0, 32]],
-  forest: [172, [69, 0, 0, 72, 71, 0, 67, 0, 64, 0, 0, 67, 69, 0, 0, 0], [45, 0, 0, 0, 43, 0, 40, 0]],
-  winter: [160, [76, 0, 79, 0, 83, 0, 81, 79, 0, 76, 0, 74, 76, 0, 0, 0], [40, 0, 47, 0, 45, 0, 47, 0]],
-  battle: [104, [64, 64, 0, 67, 64, 0, 70, 69, 64, 64, 0, 67, 71, 0, 70, 67], [40, 40, 47, 40, 40, 40, 46, 45]],
+  town: [168, [[48, 0], [53, 0], [57, 1], [55, 0]], [76, 0, 79, 0, 84, 0, 83, 79, 81, 0, 0, 77, 0, 0, 72, 0, 76, 0, 72, 0, 81, 0, 79, 76, 74, 0, 79, 0, 0, 0, 0, 0], 'warm'],
+  ash: [140, [[45, 1], [46, 0], [45, 1], [44, 0]], [69, 0, 0, 72, 0, 71, 69, 0, 70, 0, 0, 74, 0, 70, 65, 0, 69, 0, 76, 0, 75, 0, 72, 0, 68, 0, 71, 0, 76, 0, 0, 0], 'low'],
+  wood: [196, [[45, 1], [53, 0], [48, 0], [52, 1]], [0, 0, 76, 0, 0, 0, 74, 72, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, 72, 0, 74, 0, 79, 0, 76, 0, 0, 0, 0, 0, 0, 0], 'soft'],
+  hollow: [212, [[52, 1], [48, 0], [45, 1], [47, 1]], [83, 0, 0, 0, 79, 0, 0, 0, 84, 0, 83, 0, 76, 0, 0, 0, 81, 0, 0, 0, 76, 0, 0, 0, 78, 0, 0, 74, 71, 0, 0, 0], 'bell'],
+  mire: [220, [[43, 1], [44, 0], [43, 1], [41, 1]], [0, 0, 70, 0, 0, 69, 67, 0, 0, 0, 0, 68, 0, 0, 63, 0, 0, 0, 74, 0, 0, 72, 70, 0, 68, 0, 0, 0, 65, 0, 0, 0], 'low'],
+  mother: [204, [[48, 0], [52, 1], [53, 0], [55, 0]], [79, 0, 0, 0, 76, 0, 72, 0, 74, 0, 71, 0, 67, 0, 0, 0, 81, 0, 0, 0, 77, 0, 72, 0, 74, 0, 0, 0, 79, 0, 0, 0], 'bell'],
+  snow: [188, [[45, 1], [53, 0], [55, 0], [52, 1]], [81, 0, 0, 79, 76, 0, 0, 0, 77, 0, 76, 0, 72, 0, 0, 0, 74, 0, 0, 76, 79, 0, 0, 0, 76, 0, 71, 0, 0, 0, 0, 0], 'bell'],
+  crystal: [216, [[52, 1], [55, 0], [50, 0], [57, 1]], [0, 0, 88, 0, 0, 83, 0, 0, 0, 0, 86, 0, 0, 79, 0, 0, 0, 0, 81, 0, 0, 78, 0, 0, 0, 0, 84, 83, 76, 0, 0, 0], 'bell'],
+  pass: [150, [[45, 1], [43, 0], [41, 0], [52, 1]], [69, 0, 76, 0, 0, 74, 72, 0, 71, 0, 74, 0, 0, 0, 67, 0, 69, 0, 72, 0, 77, 0, 76, 0, 71, 0, 0, 0, 0, 0, 0, 0], 'warm'],
+  castle: [208, [[50, 1], [46, 0], [43, 1], [45, 0]], [74, 0, 0, 77, 0, 0, 81, 0, 82, 0, 0, 81, 0, 0, 77, 0, 79, 0, 0, 74, 0, 0, 70, 0, 73, 0, 0, 0, 69, 0, 0, 0], 'soft'],
+  battle: [108, [[45, 1], [45, 1], [41, 0], [43, 0]], [69, 69, 0, 72, 69, 0, 76, 74, 72, 0, 74, 0, 71, 69, 0, 67, 77, 0, 76, 0, 72, 0, 69, 0, 74, 0, 71, 0, 79, 0, 76, 0], 'lead'],
+  boss: [100, [[40, 1], [40, 1], [36, 0], [38, 0]], [76, 0, 75, 76, 0, 71, 0, 67, 76, 0, 78, 79, 0, 78, 74, 0, 72, 0, 76, 0, 79, 0, 84, 0, 81, 0, 78, 0, 74, 0, 75, 0], 'lead'],
+  memory: [250, [[53, 0], [55, 0], [52, 1], [57, 1]], [84, 0, 0, 79, 0, 0, 76, 0, 83, 0, 0, 79, 0, 0, 74, 0, 79, 0, 0, 76, 0, 0, 71, 0, 72, 0, 0, 0, 0, 0, 0, 0], 'bell'],
+  chase: [96, [[45, 1], [46, 0], [45, 1], [44, 0]], [69, 0, 69, 70, 0, 69, 0, 65, 70, 0, 70, 74, 0, 70, 0, 65, 76, 0, 75, 0, 74, 0, 72, 0, 71, 0, 68, 0, 71, 0, 76, 0], 'lead'],
 };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+let bus = null;
+function getBus(a) { if (bus && bus.a === a) return bus.in; const i = a.createGain(), d = a.createDelay ? a.createDelay(1) : null; i.connect(a.destination); if (d) { const f = a.createGain(), l = a.createBiquadFilter(); d.delayTime.value = 0.31; f.gain.value = 0.34; l.type = 'lowpass'; l.frequency.value = 1700; i.connect(d); d.connect(l).connect(f); f.connect(d); f.connect(a.destination); } bus = { a, in: i }; return i; }
+function voice(m, dur, type, vol, atk = 0.01) { const a = unlock(); if (!a) return; const t = a.currentTime + 0.02, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = hz(m); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(0.0005, t + dur); o.connect(g).connect(getBus(a)); o.start(t); o.stop(t + dur + 0.05); }
+const TONE = { warm: ['square', 0.013, 2.2], soft: ['triangle', 0.034, 4], bell: ['sine', 0.036, 6], low: ['triangle', 0.036, 3], lead: ['square', 0.018, 1.4] };
 export function playBgm(name) {
-  if (muted || (bgm && bgm.name === name)) return; stopBgm(); const t = TUNE[name]; if (!t) return; let i = 0;
-  bgm = { name, id: setInterval(() => { if (typeof document !== 'undefined' && document.hidden) return; const m = t[1][i % 16], b = t[2][i % 8]; if (m) note(hz(m), t[0] / 700, { vol: 0.014 }); if (b) note(hz(b), t[0] / 500, { type: 'triangle', vol: 0.035 }); i++; }, t[0]) };
+  if (muted || (bgm && bgm.name === name)) return; stopBgm(); const t = TUNE[name]; if (!t) return; let i = 0; const s = t[0] / 1000, [ty, vol, hold] = TONE[t[3]], hard = t[3] === 'lead';
+  bgm = { name, id: setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return; const [root, minor] = t[1][Math.floor(i / 8) % 4], k = i % 8, ch = [0, minor ? 3 : 4, 7, 12]; const m = t[2][i % 32];
+    if (m) { voice(m, s * hold, ty, vol); if (t[3] === 'bell') voice(m + 12, s * 2, 'sine', vol * 0.25); }
+    if (hard ? k % 2 === 0 || k === 3 : k === 0 || k === 5) voice(root - 12 + (k === 5 ? 7 : 0), s * (hard ? 1.2 : 4), 'triangle', 0.05); if (k === 0 && !hard) for (const c of ch.slice(0, 3)) voice(root + c, s * 8, 'triangle', 0.011, s * 2); if (Math.floor(i / 32) % 2 || hard) voice(root + 12 + ch[(i * 3) % 4], s * 1.2, 'square', 0.0045);
+    if (hard) { if (k % 4 === 2) noise(0.09, { lp: 3200, vol: 0.035, rate: 1 }); if (k % 4 === 0) note(110, 0.1, { to: 42, type: 'sine', vol: 0.1 }); } i++;
+  }, t[0]) };
 }
 export function stopBgm() { if (bgm) clearInterval(bgm.id); bgm = null; }

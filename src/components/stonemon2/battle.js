@@ -3,9 +3,9 @@ import { SPECIES, ELEMENTS, TYPE_CHART } from './species.js';
 
 const FOE_NAMES = ['견습 또리', '불돌 조련사', '덤불 조련사', '서리 조련사'];
 const BOSS_NAMES = ['', '용암지기 홍두', '숲지기 모람', '얼음왕 백한'];
-// 대결 순서(0~6)별 상대 세기
-const HP_K = [0.65, 1.0, 1.15, 1.4, 1.6, 1.75, 1.95];
-const ATK_K = [0.65, 1.0, 1.15, 1.4, 1.55, 1.75, 1.9];
+// 대결 순서(0~7)별 상대 세기
+const HP_K = [0.65, 1.0, 1.15, 1.4, 1.6, 1.75, 1.9, 1.95];
+const ATK_K = [0.65, 1.0, 1.15, 1.4, 1.55, 1.75, 1.85, 1.85];
 
 export const WIN_K = 0.09, POW_K = 0.1;
 
@@ -16,7 +16,7 @@ export function monStats(m, g) {
   return { max: Math.round((86 + b.hp * 0.44) * k), atk: (14 + b.atk * 0.38) * k, def: b.def };
 }
 export function startBattle(g, ent, rnd = Math.random) {
-  const no = Math.min(6, [0, 1, 3, 5][g.stage] + (g.stage ? ent.tier : 0));
+  const no = Math.min(7, [0, 1, 3, 5][g.stage] + (g.stage ? ent.tier : 0));
   const f = SPECIES[ent.sid], me = g.team[g.cur].hp > 0 ? g.cur : Math.max(0, g.team.findIndex((m) => m.hp > 0));
   const s = monStats(g.team[me], g), hp = Math.round((80 + f.base.hp * 0.5) * HP_K[no]);
   const b = {

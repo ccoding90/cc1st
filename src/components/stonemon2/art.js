@@ -49,15 +49,6 @@ export function heroSprite(name) {
   return HERO[name] || HERO.idle;
 }
 
-// ───── 조련사 (16x22) ───── 색만 바꿔 지역별로 쓴다
-const TRAINER = [
-  '......kkkk......', '....kkaaaakk....', '...kaaaaaaaak...', '..kaaAAAAAaaak..', '..kaAkkkkkkAak..', '..kaksssssskak..', '..kakssessesk...', '..kakssessesk...', '..kakssssssk....', '...kkkssskkk....',
-  '...kgggggggk....', '..kaakggggkaak..', '.kaaakaaaakaaak.', '.kaakaaaaaakaak.', '.kskkaaggaakksk.', '..k.kaaggaak.k..', '....kaaaaaak....', '....kAAAAAAk....', '....kAk..kAk....', '....kbk..kbk....', '....kbbk.kbbk...', '................',
-];
-const TPAL = { village: ['#6ab86a', '#3f8a4a', '#ffe08a'], volcano: ['#c23a34', '#7a1f2a', '#ffb23a'], forest: ['#6a4ab0', '#432a7a', '#9ae05a'], winter: ['#4a7ac8', '#2a4a8a', '#e8f8ff'] };
-const tcache = {};
-export function trainerSprite(theme) { return (tcache[theme] = tcache[theme] || dots(TRAINER, { k: '#1e1424', s: '#f4c49a', e: '#1e1424', b: '#3a2a30', a: TPAL[theme][0], A: TPAL[theme][1], g: TPAL[theme][2] })); }
-
 // ───── 작은 물건 ─────
 export const ITEMS = {
   heart: ['.kk.kk.', 'krrkrrk', 'krwrrrk', 'krrrrrk', '.krrrk.', '..krk..', '...k...'],
@@ -111,52 +102,4 @@ export function tileImg(th, kind, v = 0) {
     default: break;
   }
   tc.set(key, cv); return cv;
-}
-export function liquidColors(t) { return t === T.LAVA ? THEME.volcano.liq : t === T.SWAMP ? THEME.forest.liq : t === T.COLD ? THEME.winter.liq : THEME.village.liq; }
-
-// ───── 배경 (먼 산 · 가까운 풍경, 가로로 이어 붙는다) ─────
-export const BGW = 512, BGH = 320;
-const ridge = (seed, base, amp) => { const r = rng(seed); const w = [1, 2, 3, 5, 8].map((k) => [k, r() * 6.28, amp / (0.7 + k * 0.62)]); return (x) => base + w.reduce((s, [k, p, a]) => s + Math.sin((x / BGW) * Math.PI * 2 * k + p) * a, 0); };
-const bgc = {};
-export function backdrop(th) {
-  if (bgc[th]) return bgc[th];
-  const P = THEME[th], layers = [];
-  const layer = (f, par) => { const [c, x] = canvas(BGW, BGH); f(x, (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), w, h); if (a + w > BGW) x.fillRect(Math.round(a - BGW), Math.round(b), w, h); }); layers.push({ c, par }); };
-  const r = rng(th.length * 991);
-  const mountains = (px, seed, base, amp, cols, dith = 6) => { const f = ridge(seed, base, amp); for (let i = 0; i < BGW; i++) { const y = Math.round(f(i)); px(i, y, 1, BGH - y, cols[1]); px(i, y, 1, 2 + (i % 3), cols[0]); for (let k = 0; k < dith; k++) if ((i + k) % 2 === 0) px(i, y + 14 + k * 5, 1, 2, cols[2]); } return f; };
-  // 하늘: 4색 띠를 체크무늬로 섞는다
-  layer((x, px) => {
-    const S = P.sky, H = 260;
-    for (let y = 0; y < BGH; y++) { const k = Math.min(2.999, (y / H) * 3), i = Math.floor(k), f = k - i; px(0, y, BGW, 1, S[i]); const m = f < 0.3 ? 0 : f < 0.55 ? 1 : f < 0.8 ? 2 : 3; if (m) for (let a = 0; a < BGW; a++) { const on = m === 1 ? (a + y * 2) % 4 === 0 : m === 2 ? (a + y) % 2 === 0 : (a + y * 2) % 4 !== 0; if (on) px(a, y, 1, 1, S[i + 1]); } }
-    if (th === 'village') { px(380, 40, 26, 26, '#fff6c8'); px(384, 36, 18, 34, '#fff6c8'); px(376, 44, 34, 18, '#fff6c8'); }
-    if (th === 'winter') { for (let i = 0; i < 70; i++) px(r() * BGW, r() * 120, 1, 1, '#e8f4ff'); for (let i = 0; i < 260; i++) { const y = 40 + Math.sin(i / 34) * 14; x.globalAlpha = 0.22; px(120 + i, y, 1, 26, i % 9 < 5 ? '#7affd0' : '#a08aff'); } x.globalAlpha = 1; }
-    if (th === 'volcano') { px(90, 52, 30, 30, '#ffcf7a'); px(94, 47, 22, 40, '#ffcf7a'); px(85, 56, 40, 22, '#ffcf7a'); for (let i = 0; i < 26; i++) { const a = r() * BGW, b = 10 + r() * 90; x.globalAlpha = 0.35; px(a, b, 30 + r() * 50, 3, '#2a0c1c'); x.globalAlpha = 1; } }
-    if (th === 'forest') for (let i = 0; i < 7; i++) { const a = 30 + i * 74; x.globalAlpha = 0.1; for (let y = 0; y < 260; y++) px(a + y * 0.45, y, 18, 1, '#f8ffb0'); x.globalAlpha = 1; }
-  }, 0.05);
-  // 먼 풍경
-  layer((x, px) => {
-    if (th === 'village') { mountains(px, 5, 168, 26, ['#a8d8c8', '#7cbcb8', '#8cc8be']); for (const [a, s] of [[60, 1], [250, 1.3], [400, 0.9]]) { const y = 46 + s * 22; px(a, y, 70 * s, 8, '#ffffff'); px(a + 10, y - 6, 40 * s, 8, '#ffffff'); px(a + 20, y - 11, 18 * s, 7, '#ffffff'); px(a + 4, y + 8, 60 * s, 2, '#d4ecf8'); } }
-    if (th === 'volcano') {
-      mountains(px, 9, 190, 20, ['#7a2430', '#4e1626', '#5e1a2a']);
-      for (const [cx, h, w] of [[140, 130, 96], [390, 96, 74]]) { for (let y = 0; y < h; y++) { const hw = 12 + (y / h) ** 1.25 * w; px(cx - hw, 210 - h + y, hw * 2, 1, y < 5 ? '#ff9a3a' : '#3e1222'); px(cx - hw, 210 - h + y, 3, 1, '#7a2a34'); if (y > 4 && y < h * 0.75) { px(cx - 5 + Math.sin(y / 9) * 5, 210 - h + y, 3, 1, '#ff7a2a'); if (y > 26) px(cx + 8 + Math.sin(y / 7) * 4, 210 - h + y, 2, 1, '#e8461e'); } } for (let i = 0; i < 16; i++) { x.globalAlpha = 0.5; px(cx - 20 + i * 3 + r() * 8, 200 - h - i * 5, 18 + i, 7, i % 2 ? '#4a1a2c' : '#5e2432'); x.globalAlpha = 1; } }
-    }
-    if (th === 'forest') { for (let i = 0; i < 26; i++) { const a = i * 20 + r() * 10, w = 8 + r() * 8; px(a, 0, w, BGH, i % 2 ? '#1f5a50' : '#266858'); px(a, 0, 2, BGH, '#2e7a62'); } for (let i = 0; i < 60; i++) px(r() * BGW, r() * 60 - 10, 40 + r() * 30, 16, r() < 0.5 ? '#1a4e48' : '#23645a'); }
-    if (th === 'winter') { const f = mountains(px, 13, 160, 34, ['#ffffff', '#6a90c4', '#7aa0d0']); for (let i = 0; i < BGW; i++) { const y = f(i); px(i, y, 1, 12 + ((i * 7) % 11), '#eaf6ff'); } }
-  }, 0.2);
-  // 가까운 풍경
-  layer((x, px) => {
-    if (th === 'village') {
-      mountains(px, 21, 214, 14, ['#a0dc70', '#6cb85a', '#78c464']);
-      for (const a of [40, 210, 330, 470]) { const y = 196; for (let k = 0; k < 26; k++) px(a - k * 1.05, y - 24 + k, k * 2.1, 1, k % 5 === 4 ? '#c88a3a' : '#e8b45a'); px(a - 21, y + 2, 42, 24, '#c8a888'); px(a - 21, y + 2, 42, 2, '#8a6a50'); px(a - 6, y + 9, 12, 17, '#5a3a2a'); px(a - 16, y + 9, 7, 7, '#5ac8d8'); px(a - 30, y + 26, 62, 10, '#6cb85a'); px(a - 3, y - 31, 6, 8, '#f4ecd8'); }
-      for (const a of [120, 280, 410]) { px(a, 180, 8, 44, '#7a5030'); px(a + 6, 180, 2, 44, '#5a3a24'); for (const [dx, dy, w] of [[-22, 0, 52], [-16, -12, 40], [-8, -22, 24]]) { px(a + dx, 162 + dy, w, 16, '#4a9a44'); px(a + dx + 2, 162 + dy, w - 8, 5, '#7cc858'); } }
-    }
-    if (th === 'volcano') { mountains(px, 33, 226, 16, ['#6a2a30', '#2a1220', '#38182a']); for (let i = 0; i < 11; i++) { const a = r() * BGW, h = 30 + r() * 50; for (let y = 0; y < h; y++) { const w = 3 + (y / h) * 12; px(a - w / 2, 236 - h + y, w, 1, '#2a1220'); px(a - w / 2, 236 - h + y, 1.5, 1, '#8a3434'); } } }
-    if (th === 'forest') {
-      for (const a of [20, 150, 290, 420]) { const w = 26 + (a % 5) * 3; px(a, 0, w, BGH, '#14403c'); px(a, 0, 4, BGH, '#2a6a54'); px(a + w - 6, 0, 6, BGH, '#0e302e'); for (let y = 10; y < BGH; y += 22) px(a + 8 + (y % 9), y, 8, 2, '#0e302e'); for (let y = 0; y < 30; y++) px(a - y * 0.7, 250 + y, w + y * 1.4, 1, '#14403c'); }
-      for (let i = 0; i < 46; i++) { const a = r() * BGW, y = r() * 34 - 8; px(a, y, 34, 15, r() < 0.5 ? '#174a40' : '#1f5e4a'); px(a + 3, y + 1, 16, 3, '#2e7a58'); }
-      for (let i = 0; i < 16; i++) { const a = r() * BGW; px(a, 0, 2, 50 + r() * 80, '#2a6a4a'); }
-    }
-    if (th === 'winter') { mountains(px, 41, 226, 12, ['#ffffff', '#a8c8e8', '#b8d6f0']); for (let i = 0; i < 15; i++) { const a = 10 + i * 35 + r() * 12, h = 50 + r() * 34; px(a - 2, 236 - 8, 5, 14, '#4a4058'); for (let k = 0; k < 4; k++) for (let y = 0; y < h / 3.2; y++) { const w = 3 + y * (0.62 + k * 0.2); px(a - w / 2, 230 - h + k * (h / 4.4) + y, w, 1, y < 4 + k ? '#f4fbff' : '#2f5878'); } } }
-  }, 0.45);
-  bgc[th] = layers; return layers;
 }
