@@ -5,6 +5,8 @@ import { ELEMENTS } from './species.js';
 import { drawMon, drawBack, drawFx, pad, person, rider } from './draw.js';
 import { item } from './art.js';
 import { applyLight, vignette } from './light.js';
+import { ULT_MAX } from './ults.js';
+import { ultZone, wellArt, drawGlyph, aura, LOOKS } from './ultart.js';
 
 const M = 56; // 싸움터 둘레의 여백
 const kept = {};
@@ -36,6 +38,7 @@ function prop(area, v, r) { // 바위 · 나무 · 기둥
 }
 const ring = (x, cx, cy, r, c, step = 0.06, s = 1) => { x.fillStyle = c; for (let a = 0; a < 6.283; a += step) x.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), s, s); };
 function zoneArt(x, z, t) {
+  if (z.ult && ultZone(x, z, t)) return;
   const on = z.t > z.warn, k = Math.min(1, z.t / Math.max(1, z.warn)), c = col(z.el), warnC = z.from?.me ? '#ffffff' : '#ff4c3c';
   x.save(); x.translate(Math.round(z.x), Math.round(z.y));
   if (z.shape === 'line') {
@@ -47,25 +50,30 @@ function zoneArt(x, z, t) {
 }
 function shotArt(x, s, t) {
   const X = Math.round(s.x), Y = Math.round(s.y), c = col(s.tint || s.el), a = Math.atan2(s.vy, s.vx);
+  if (s.look === 'ghost') { const l = s.vx < 0; for (let k = 2; k >= 0; k--) { x.globalAlpha = k ? 0.3 - k * 0.1 : 0.9; drawMon(x, s.sid, X - Math.cos(a) * k * 11, Y - Math.sin(a) * k * 11 + 12, t * 2, l, { n: 32, size: 32, white: k > 0 }); } x.globalAlpha = 1; return; }
+  if (s.ult && LOOKS.includes(s.look)) { x.fillStyle = c; for (let i = 3; i > 0; i--) { x.globalAlpha = 0.6 - i * 0.14; const z = 5 - i; x.fillRect(Math.round(X - Math.cos(a) * i * 5 - z / 2), Math.round(Y - Math.sin(a) * i * 5 - z / 2), z, z); } x.globalAlpha = 1; drawGlyph(x, s.look, s.el, X, Y, t / 6 + s.life, s.orb != null ? 1.7 : 1.3); return; }
   if (s.look === 'roller') { x.fillStyle = '#1c1024'; x.fillRect(X - 9, Y - 9, 18, 18); x.fillStyle = c; x.fillRect(X - 7, Y - 7, 14, 14); x.fillStyle = '#ffffff'; const q = t * 0.3; for (let i = 0; i < 4; i++) x.fillRect(Math.round(X + Math.cos(q + i * 1.57) * 5) - 1, Math.round(Y + Math.sin(q + i * 1.57) * 5) - 1, 3, 3); return; }
+  if (s.look === 'wave' && s.ult) { const ux = Math.cos(a), uy = Math.sin(a); for (let k = 5; k >= 0; k--) { x.globalAlpha = k ? 0.62 - k * 0.1 : 1; x.fillStyle = k ? c : '#ffffff'; const z = k ? 13 - k : 7, h = Math.sin(t / 4 + s.y / 9 + s.x / 9) * 2; x.fillRect(Math.round(X - ux * k * 5 - z / 2), Math.round(Y - uy * k * 5 - z / 2 - (k ? 0 : 3) + h), z, z + (k ? 2 : -2)); } x.globalAlpha = 1; return; }
   if (s.look === 'wave') { for (let i = -2; i <= 2; i++) { x.fillStyle = i % 2 ? '#ffffff' : c; x.fillRect(Math.round(X - Math.sin(a) * i * 3 - Math.cos(a) * Math.abs(i) * 2) - 2, Math.round(Y + Math.cos(a) * i * 3 - Math.sin(a) * Math.abs(i) * 2 + Math.sin(t / 3 + i)) - 2, 4, 5); } return; }
   for (let i = 4; i > 0; i--) { x.globalAlpha = 0.7 - i * 0.14; x.fillStyle = c; const z = Math.max(1, s.r * 1.2 - i); x.fillRect(Math.round(X - Math.cos(a) * i * 4 - z / 2), Math.round(Y - Math.sin(a) * i * 4 - z / 2), Math.ceil(z), Math.ceil(z)); } x.globalAlpha = 1; const r = Math.round(s.r); x.fillStyle = '#1c1024'; x.fillRect(X - r, Y - r + 1, r * 2, r * 2 - 2); x.fillRect(X - r + 1, Y - r, r * 2 - 2, r * 2); x.fillStyle = c; x.fillRect(X - r + 1, Y - r + 1, r * 2 - 2, r * 2 - 2); x.fillStyle = '#ffffff'; x.fillRect(X - r + 1, Y - r + 1, r, r);
 }
 
 // ───── 원형장 ─────
-export function drawArena(x, VW, VH, g, b, cam, fx, { cy = 0.5, ghost } = {}) {
+const tall = (z) => z.ult && (z.fall || ['jaw', 'pillar', 'arc', 'slash'].includes(z.look)); // 스톤몬 앞에 그리는 필살기
+export function drawArena(x, VW, VH, g, b, cam, fx, { cy = 0.5, ghost, foot = 0 } = {}) {
   const t = b.t, me = b.me, F = floorOf(b.area, b.w, b.h), L = [], A = AREAS[b.area]; const tx = me.x - VW / 2, ty = me.y - 10 - VH * cy; if (cam.b !== b) { cam.b = b; cam.x = b.w / 2 - VW / 2; cam.y = b.h / 2 - VH * cy; }
-  if (cam.t !== t) { cam.t = t; const k = b.phase === 'intro' && b.pt < 60 ? 0.02 : 0.1; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; } const fit = (v, size, view, lo, hi) => (size + lo + hi <= view ? (size - view) / 2 : Math.max(-lo, Math.min(size + hi - view, v))); const ox = Math.round(fit(cam.x, b.w, VW, M - 8, M - 8)), oy = Math.round(fit(cam.y, b.h, VH, M - 8, M + VH * (1 - cy) * 0.5)); b.ox = ox; b.oy = oy;
+  if (cam.t !== t) { cam.t = t; const k = b.phase === 'intro' && b.pt < 60 ? 0.02 : 0.1; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; } const fit = (v, size, view, lo, hi) => (size + lo + hi <= view ? (size - view) / 2 : Math.max(-lo, Math.min(size + hi - view, v))); const ox = Math.round(fit(cam.x, b.w, VW, M - 8, M - 8)), oy = Math.round(fit(cam.y, b.h, VH, M - 8, M + VH * (1 - cy) * 0.5 + foot)); b.ox = ox; b.oy = oy;
   x.fillStyle = A.fg[0]; x.fillRect(0, 0, VW, VH); x.save(); x.translate(-ox, -oy); x.drawImage(F, -M, -M); const light = (X, Y, r, c, a = 0.8, gl = 0.5) => L.push({ x: X - ox, y: Y - oy, r, c, a, g: gl });
-  for (const z of b.zones) if (!z.beam || z.t <= z.warn) zoneArt(x, z, t);
+  for (const z of b.zones) if (!tall(z) && (!z.beam || z.t <= z.warn)) zoneArt(x, z, t);
+  for (const w of b.wells) { wellArt(x, w, t); light(w.x, w.y, w.r, col(w.c.el), 0.8, 0.7); }
   const list = [...b.obs.map((o) => [o.y, 0, o]), ...b.items.map((o) => [o.y, 1, o]), ...b.fs.filter((f) => f.out < 34).map((f) => [f.y, 2, f])].sort((p, q) => p[0] - q[0]);
   for (const [, k, o] of list) {
     if (k === 0) { const c = prop(b.area, o.v, o.r); pad(x, o.x, o.y + 2, o.r * 1.15, o.r * 0.4); x.drawImage(c, Math.round(o.x - c.width / 2), Math.round(o.y - c.height + 9 + o.r * 0.3)); if (b.area === 'neon') light(o.x, o.y - 20, 34, '#5ce8ff', 0.6, 0.5); if (b.area === 'core') light(o.x, o.y - 20, 36, '#ffa060', 0.7, 0.5); continue; }
     if (k === 1) { const Y = o.y - 5 + Math.sin(o.t / 12) * 2; pad(x, o.x, o.y + 3, 6, 2); x.drawImage(item(o.kind === 'berry' ? 'heart' : 'stone'), Math.round(o.x - 3), Math.round(Y - 4)); light(o.x, Y, 24, o.kind === 'berry' ? '#ff7c8c' : '#ffd86c', 0.8, 0.8); continue; }
     fighterArt(x, b, o, t, light, ghost);
   }
-  for (const z of b.zones) if (z.beam && z.t > z.warn) zoneArt(x, z, t);
-  for (const z of b.zones) if (z.t > z.warn && !z.show && z.shape !== 'line') light(z.x, z.y, z.r * 1.5, col(z.el), 0.8, 0.8);
+  for (const z of b.zones) if (tall(z) || (z.beam && z.t > z.warn)) zoneArt(x, z, t);
+  for (const z of b.zones) if (z.t > z.warn && !z.show && z.shape !== 'line' && !z.dead) light(z.x, z.y, z.r * 1.5, col(z.el), 0.8, 0.8);
   for (const s of b.shots) { shotArt(x, s, t); light(s.x, s.y, s.r * 5 + 8, col(s.tint || s.el), 0.7, 0.8); }
   if (b.aim && !b.aim.out && b.phase === 'fight') { const o = b.aim, r = o.r + 9 + Math.sin(t / 8) * 1.5; x.fillStyle = '#ffffff'; for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = Math.round(o.x + a * r), Y = Math.round(o.y - o.n * 0.3 + c * r); x.fillRect(X - (a > 0 ? 4 : 0), Y, 5, 1); x.fillRect(X, Y - (c > 0 ? 4 : 0), 1, 5); } }
   drawFx(x, fx); x.restore();
@@ -76,10 +84,11 @@ function fighterArt(x, b, f, t, light, ghost) {
   const X = f.x + (f.shake > 0 ? (f.shake % 4 < 2 ? 1 : -1) : 0), z = (f.z || 0) + (f.drop > 0 ? f.drop * f.drop * 0.16 : 0), Y = f.y, walk = Math.abs(f.vx) + Math.abs(f.vy) > 0.3 && !z, bob = walk ? Math.floor((f.walk || 0) / 8) % 2 : 0;
   if (f.hide) { for (let i = 0; i < 9; i++) { x.fillStyle = AREAS[b.area].soil[i % 3]; x.fillRect(Math.round(X - 14 + ((i * 13 + t) % 28)), Math.round(Y - 2 - ((i * 7 + t * 2) % 8)), 4, 4); } pad(x, X, Y, 17, 6); return; }
   if (f.out) { x.globalAlpha = Math.max(0, 1 - f.out / 34); drawMon(x, f.sid, X, Y + 3, 0, f.face < 0, { n: f.n >= 48 ? 64 : 32, size: f.n, still: true, white: f.out % 6 < 3, sy: 1 - f.out / 50, mech: f.mech }); x.globalAlpha = 1; return; }
-  pad(x, X, Y + 1, f.r * 1.15, f.r * 0.42); if (f.me) ring(x, X, Y + 1, f.r + 4, '#ffffff', 0.35); if (f.drop > 0 && f.drop > 45) return; if (f.inv > 0 && f.me && !f.roll && !f.leap && Math.floor(t / 3) % 2) return;
+  pad(x, X, Y + 1, f.r * 1.15, f.r * 0.42); if (f.me) ring(x, X, Y + 1, f.r + 4, '#ffffff', 0.35); if (f.drop > 0 && f.drop > 45) return; if (f.inv > 0 && f.me && !f.roll && !f.leap && !f.dash && !b.casts.length && !b.cut && Math.floor(t / 3) % 2) return;
   const fl = f.flash > 0 && f.flash % 4 < 2, n = f.n >= 48 ? 64 : f.n === 40 ? 48 : 32, lx = f.lunge > 0 ? Math.cos(f.a) * Math.sin((f.lunge / 8) * 3.14) * 4 : 0, ly = f.lunge > 0 ? Math.sin(f.a) * Math.sin((f.lunge / 8) * 3.14) * 3 : 0; if (f.dash > 0 || f.roll > 0) { const A = f.dash > 0 ? f.da : f.ra; for (let k = 3; k > 0; k--) { x.globalAlpha = 0.34 - k * 0.08; drawMon(x, f.sid, X - Math.cos(A) * k * 9, Y - Math.sin(A) * k * 9 + 2, t, f.face < 0, { n, size: f.n, white: true, still: true }); } x.globalAlpha = 1; }
   if (f.me && !fl && !f.roll) rider(x, f.sid, X + lx, Y + 2 - z - bob + ly, f.face < 0, f.stun > 0 ? 'hurt' : 'ride');
   drawMon(x, f.sid, X + lx, Y + 2 - z - bob + ly, walk ? (f.walk || 0) * 2 : t + f.id * 17, f.face < 0, { n, size: f.n, white: fl, mech: f.mech, sy: f.roll > 0 ? 0.72 : f.act?.n === 'charge' && !f.dash ? 0.9 : 1 });
+  if (f.me && f.ult >= ULT_MAX && b.phase === 'fight') { aura(x, f, t, f.el); light(X, Y - 10, 50, col(f.el), 0.7, 0.7); }
   if (f.shield > 0) { ring(x, X, Y - f.n * 0.34, f.n * 0.62, f.shield < 30 && t % 8 < 4 ? '#ffffff' : '#ffd86c', 0.12, 2); light(X, Y - 10, 44, '#ffe08c', 0.7, 0.6); } if (f.power > 0 && t % 4 < 2) { x.fillStyle = '#ffd86c'; x.fillRect(Math.round(X - 8 + ((t * 7) % 17)), Math.round(Y - 4 - ((t * 3) % 22)), 1, 3); } if (f.slow > 0) { x.fillStyle = '#c8f4ff'; for (let i = 0; i < 3; i++) x.fillRect(Math.round(X - 8 + i * 7), Math.round(Y - 2 - ((t + i * 9) % 12)), 2, 2); } if (f.stun > 0) for (let i = 0; i < 3; i++) { const a = t / 9 + i * 2.1; x.fillStyle = '#fff08c'; x.fillRect(Math.round(X + Math.cos(a) * 9), Math.round(Y - f.n * 0.86 + Math.sin(a) * 3), 2, 2); }
   if (!f.me && !f.boss && b.mode !== 'dodge' && !f.drop) { const w = f.minion ? 14 : 22; x.fillStyle = '#1c1024'; x.fillRect(Math.round(X - w / 2 - 1), Math.round(Y - f.n * 0.92 - z), w + 2, 4); x.fillStyle = f.hp / f.max > 0.4 ? '#ff9c5c' : '#ff4c4c'; x.fillRect(Math.round(X - w / 2), Math.round(Y - f.n * 0.92 - z) + 1, Math.max(1, Math.round((w * f.hp) / f.max)), 2); }
   if (f.boss) light(X, Y - f.n * 0.4, 62, '#ffd8b0', 0.5, 0.2);

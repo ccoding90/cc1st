@@ -1,12 +1,15 @@
 // ⚔️ 실시간 대결 규칙 (화면과 분리). 위에서 내려다본 원형장에서 자유롭게 움직이며 싸운다.
 //  royal: 여럿이 함께 싸워 마지막 하나가 남는 배틀로얄 · duel: 1대1 · dodge: 싸우지 않고 장애물만 피하는 버티기 대결
-//  1초에 60번 stepArena(g, b, input) 을 부른다. input = { mx, my(-1~1), fire, skill, roll, swap }
+//  1초에 60번 stepArena(g, b, input) 을 부른다. input = { mx, my(-1~1), fire(Q), skill(W), roll(E), ult(R), swap }
+//  fire 가 맞을 때마다 me.ult 스택이 1씩 쌓이고, ULT_MAX 가 되면 스톤몬 고유 필살기(ults.js)를 쓸 수 있다
 import { SPECIES, POOLS } from './species.js';
 import { monStats, typeMul, bestEl } from './battle.js';
+import { ULT_MAX, castUlt, stepUlts, wire } from './ults.js';
 
 // 대결 순서(0~14)별 세기: 대장 체력, 공격 / 끼어든 스톤몬은 이보다 약하다
 const HP_K = (n) => 1.25 + n * 0.32 + n * n * 0.004;
-const ATK_K = (n) => (n ? 0.98 : 0.7) + n * 0.078;
+const TOUGH = (n) => (n ? (n > 8 ? 1.26 : 1.2) : 1); // 필살기가 생긴 만큼 상대도 더 버틴다
+const ATK_K = (n) => ((n ? 0.98 : 0.7) + n * 0.078) * (n > 8 ? 1.08 : 1);
 export const SK_CD = { dash: 200, shield: 330, neck: 190, glide: 200, fire: 210, freeze: 230, quake: 250, bounce: 260, blink: 230, surf: 240 };
 const ROLL = 15, ROLL_CD = 52;
 const RIVAL_NAMES = ['방랑객 두리', '사냥꾼 노을', '떠돌이 마루', '쌍둥이 아람', '쌍둥이 가람', '돌깨비 단단', '바람꾼 여울', '약초꾼 솔', '별난이 콩새', '막내 다솜', '돌장수 억새', '길잃은 바다'];
@@ -18,14 +21,14 @@ const angle = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 
 function fighter(b, sid, o) {
   const s = SPECIES[sid];
-  const f = { id: b.nid++, sid, el: s.el, kind: s.skill, x: 0, y: 0, vx: 0, vy: 0, kx: 0, ky: 0, r: 9, n: 32, a: 0, face: 1, hp: 1, max: 1, atk: 1, def: s.base.def, spd: 1.25 + Math.min(20, s.base.spd) * 0.022, cd: 40, sk: 150, roll: 0, rollCd: 0, inv: 0, stun: 0, slow: 0, shield: 0, dash: 0, flash: 0, shake: 0, lunge: 0, drop: 50, team: b.nid, out: 0, ko: 0, think: 0, tx: 0, ty: 0, power: 0, ...o };
+  const f = { id: b.nid++, sid, el: s.el, kind: s.skill, x: 0, y: 0, vx: 0, vy: 0, kx: 0, ky: 0, r: 9, n: 32, a: 0, face: 1, hp: 1, max: 1, atk: 1, def: s.base.def, spd: 1.25 + Math.min(20, s.base.spd) * 0.022, cd: 40, sk: 150, roll: 0, rollCd: 0, inv: 0, stun: 0, slow: 0, shield: 0, dash: 0, dult: null, ult: 0, flash: 0, shake: 0, lunge: 0, drop: 50, team: b.nid, out: 0, ko: 0, think: 0, tx: 0, ty: 0, power: 0, ...o };
   b.fs.push(f); return f;
 }
 const free = (b, x, y, r) => !b.obs.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + r);
 
 export function startArena(g, ent, area, rnd = Math.random) {
   const mode = ent.fight || 'duel', no = ent.lv || 0, big = mode === 'royal';
-  const b = { mode, area, entId: ent.id, no, boss: !!ent.boss, final: ent.final || '', trainer: ent.name, foeSid: ent.sid, mech: !!ent.mech, look: ent.look || '', rnd, nid: 0, t: 0, phase: 'intro', pt: 0, msg: '', fs: [], shots: [], zones: [], items: [], obs: [], ev: [], feed: [], pops: [], result: null, w: big ? 620 : mode === 'dodge' ? 380 : 440, h: big ? 480 : mode === 'dodge' ? 300 : 340, kills: 0, haz: 0 };
+  const b = { mode, area, entId: ent.id, no, boss: !!ent.boss, final: ent.final || '', trainer: ent.name, foeSid: ent.sid, mech: !!ent.mech, look: ent.look || '', rnd, nid: 0, t: 0, phase: 'intro', pt: 0, msg: '', fs: [], shots: [], zones: [], items: [], obs: [], ev: [], feed: [], pops: [], casts: [], wells: [], cut: null, result: null, w: big ? 620 : mode === 'dodge' ? 380 : 440, h: big ? 480 : mode === 'dodge' ? 300 : 340, kills: 0, haz: 0 };
   // 바위와 나무: 숨을 곳이자 길을 막는 것
   if (mode !== 'dodge') for (let i = 0, n = big ? 15 : 6; i < 200 && b.obs.length < n; i++) { const o = { x: 50 + rnd() * (b.w - 100), y: 56 + rnd() * (b.h - 96), r: 9 + rnd() * 7, v: Math.floor(rnd() * 3) }; if (Math.hypot(o.x - b.w / 2, o.y - b.h / 2) > 46 && free(b, o.x, o.y, 44)) b.obs.push(o); }
   const place = (f, i, n) => { const a = Math.PI + (i / n) * Math.PI * 2; f.x = b.w / 2 + Math.cos(a) * b.w * 0.36; f.y = b.h / 2 + Math.sin(a) * b.h * 0.34; b.obs = b.obs.filter((o) => Math.hypot(o.x - f.x, o.y - f.y) > o.r + 26); };
@@ -34,9 +37,10 @@ export function startArena(g, ent, area, rnd = Math.random) {
   b.me = me; const rivals = big ? ent.rivals || 5 : 0, total = rivals + 2; place(me, 0, total);
   const s = SPECIES[ent.sid], bossN = ent.boss ? (mode === 'dodge' ? 48 : 64) : 40;
   const foe = fighter(b, ent.sid, { foe: 1, boss: ent.boss ? 1 : 0, name: ent.name, n: bossN, r: ent.boss ? 17 : 11, atk: (13 + s.base.atk * 0.3) * ATK_K(no), spd: (ent.boss ? 1.05 : 1.2) + Math.min(20, s.base.spd) * 0.014, pats: PATTERNS[ent.look] || [], wait: 150, act: null, mech: b.mech });
-  foe.max = foe.hp = Math.round((74 + s.base.hp * 0.42) * HP_K(no) * (ent.boss ? 1.5 : 1) * (mode === 'duel' && no > 4 ? 1.4 : 1)); b.foe = foe; place(foe, Math.floor(total / 2), total);
+  foe.max = foe.hp = Math.round((74 + s.base.hp * 0.42) * HP_K(no) * (ent.boss ? 1.5 : 1) * (mode === 'duel' && no > 4 ? 1.4 : 1) * TOUGH(no)); b.foe = foe; place(foe, Math.floor(total / 2), total);
   const names = RIVAL_NAMES.slice(); const pool = POOLS.rival[g.stage] || POOLS.rival[1];
-  for (let i = 0; i < rivals; i++) { const sid = pool[Math.floor(rnd() * pool.length)], r = SPECIES[sid], f = fighter(b, sid, { name: names.splice(Math.floor(rnd() * names.length), 1)[0], atk: (13 + r.base.atk * 0.3) * ATK_K(no) * 0.62, mech: b.mech && i % 2 === 0, drop: 50 + i * 7 }); f.max = f.hp = Math.round((70 + r.base.hp * 0.3) * HP_K(no) * 0.42); let k = i + 1; if (k >= Math.floor(total / 2)) k++; place(f, k, total); }
+  for (let i = 0; i < rivals; i++) { const sid = pool[Math.floor(rnd() * pool.length)], r = SPECIES[sid], f = fighter(b, sid, { name: names.splice(Math.floor(rnd() * names.length), 1)[0], atk: (13 + r.base.atk * 0.3) * ATK_K(no) * 0.62, mech: b.mech && i % 2 === 0, drop: 50 + i * 7 }); f.max = f.hp = Math.round((70 + r.base.hp * 0.3) * HP_K(no) * 0.42 * TOUGH(no)); let k = i + 1; if (k >= Math.floor(total / 2)) k++; place(f, k, total); }
+  if (!no) me.ult = ULT_MAX / 2; // 첫 대결에서는 필살기를 꼭 한 번 써 볼 수 있게 반쯤 채워 준다
   if (mode === 'dodge') { me.hp = me.max = 3; foe.hp = foe.max = 3; foe.r = 11; b.left = 45 * 60; }
   const R0 = Math.hypot(b.w, b.h) / 2 + 10; b.ring = { x: b.w / 2, y: b.h / 2, r: R0, fx: b.w / 2, fy: b.h / 2, fr: R0, tx: b.w / 2, ty: b.h / 2, tr: R0, t: 0, step: -1, move: 0 };
   if (mode === 'dodge') { b.ring.r = 9999; b.ring.fr = 9999; }
@@ -48,12 +52,13 @@ export const alive = (b) => b.fs.filter((f) => !f.out && !f.minion).length;
 // ───── 맞고 때리기 ─────
 function pop(b, f, text, big) { b.pops.push({ x: f.x, y: f.y - f.n * 0.8, text, big, t: 0, me: f.me }); if (b.pops.length > 14) b.pops.shift(); }
 export function strike(g, b, f, from, pow, el, o = {}) {
-  if (f.out || f.inv > 0 || f.drop > 0 || b.phase !== 'fight') return false;
+  if (f.out || (f.inv > 0 && !(o.ult && f.leap)) || f.drop > 0 || b.phase !== 'fight') return false;
   if (from && from.team === f.team) return false;
   if (b.mode === 'dodge') { f.hp--; f.inv = 80; f.flash = 10; f.shake = 14; ev(b, 'bite', { x: f.x, y: f.y - 10, me: f.me }); pop(b, f, '앗!', 1); if (f.hp <= 0) knock(g, b, f, null); return true; }
   if (f.shield > 0 && !o.pierce) { ev(b, 'guard', { x: f.x, y: f.y - 10 }); return false; }
   let k = 1; if (from && !from.me && !f.me) k = from.foe ? 0.75 : f.foe ? 0.22 : 0.5; if (!from) k = 1;
-  const mul = el === 'primal' || !el ? 1 : typeMul(el, f.el), crit = from && from.me && b.rnd() < 0.08 ? 1.6 : 1;
+  const mul = el === 'primal' || !el ? 1 : o.ult ? Math.max(1, typeMul(el, f.el)) : typeMul(el, f.el), crit = from && from.me && b.rnd() < 0.08 ? 1.6 : 1;
+  if (o.ult) { const c = o.ult, had = c.dealt[f.id] || 0; pow = Math.max(0.04, Math.min(pow, c.cap - had)); c.dealt[f.id] = had + pow; } // 한 번의 필살기가 한 상대에게 주는 피해의 한도
   const atk = from ? from.atk * (from.power > 0 ? 1.35 : 1) : f.max / 9;
   const d = Math.max(1, Math.round(atk * pow * mul * crit * k * (0.92 + b.rnd() * 0.16) * (from ? 44 / (44 + f.def) : 1)));
   f.hp -= d; f.flash = 7; f.shake = 9; if (f.me) f.inv = Math.max(f.inv, 16);
@@ -78,7 +83,7 @@ export function aimOf(b, f, range = 210) { let best = null, bd = 1e9; for (const
 function useSkill(g, b, f, aim) {
   const k = f.kind, a = aim ? angle(f, aim) : f.a, el = f.me ? bestEl(g, { me: f, foe: { sid: (aim || b.foe).sid } }) : f.el, big = f.me ? 1 : 0.8; f.sk = Math.round(SK_CD[k] * (f.me ? 1 : 1.5)); f.a = a; if (Math.abs(Math.cos(a)) > 0.2) f.face = Math.cos(a) > 0 ? 1 : -1;
   ev(b, `sk_${k}`, { x: f.x, y: f.y - 8, el });
-  if (k === 'dash') { f.dash = 17; f.da = a; f.dv = 5.6; f.dp = 1.45 * big; f.dh = []; f.del = el; f.inv = Math.max(f.inv, f.me ? 20 : 0); }
+  if (k === 'dash') { f.dash = 17; f.dult = null; f.da = a; f.dv = 5.6; f.dp = 1.45 * big; f.dh = []; f.del = el; f.inv = Math.max(f.inv, f.me ? 20 : 0); }
   if (k === 'shield') { f.shield = 110; zone(b, f, { r: 38, warn: 0, life: 6, pow: 0.8 * big, el, push: 5 }); }
   if (k === 'neck') zone(b, f, { shape: 'arc', a, wide: 1.15, r: 82, warn: f.me ? 5 : 22, life: 8, pow: 1.4 * big, el, push: 5 });
   if (k === 'glide') { f.kx -= Math.cos(a) * 5; f.ky -= Math.sin(a) * 5; f.inv = Math.max(f.inv, 12); for (let i = -2; i <= 2; i++) shoot(b, f, a + i * 0.17, 4.3, { pow: 0.52 * big, el, r: 5, life: 58, look: 'feather' }); }
@@ -160,11 +165,12 @@ export function swapIn(g, b, i) {
   if (b.mode === 'dodge') { M.max = 3; M.hp = Math.round(q * 3); } b.swapCd = 90; ev(b, 'mount', { x: M.x, y: M.y - 8 }); return true;
 }
 export function stepArena(g, b, I) {
-  b.t++; b.pt++; b.pops = b.pops.filter((p) => ++p.t < 46); b.feed = b.feed.filter((f) => ++f.t < 240); if (b.mt > 0 && --b.mt === 0) b.msg = ''; if (b.swapCd > 0) b.swapCd--;
+  if (b.cut) { b.t++; if (++b.cut.t < b.cut.n) return; b.cut = null; } // 필살기 이름이 뜨는 동안은 모두 멈춘다
+  b.t++; b.pt++; b.pops = b.pops.filter((p) => ++p.t < 46); b.feed = b.feed.filter((f) => ++f.t < 240); if (b.mt > 0 && --b.mt === 0) b.msg = ''; if (b.swapCd > 0) b.swapCd--; if (b.nope > 0) b.nope--;
   if (b.phase === 'intro') { if (b.pt > 118) { b.phase = 'fight'; b.pt = 0; b.mt = 130; ev(b, 'go'); } return; }
   const over = b.phase !== 'fight', M = b.me;
-  if (!over) { if (b.mode === 'dodge') hazards(b); else stepRing(g, b); }
-  for (const k of ['skill', 'swap', 'roll']) if (I[k]) b.want = { k, t: 24 }; // 구르거나 휘청일 때 누른 버튼은 잠깐 기억했다가 쓴다
+  if (!over) { if (b.mode === 'dodge') hazards(b); else { stepRing(g, b); stepUlts(g, b); } }
+  for (const k of ['skill', 'swap', 'roll', 'ult']) if (I[k]) b.want = { k, t: 24 }; // 구르거나 휘청일 때 누른 버튼은 잠깐 기억했다가 쓴다
   if (b.want && !(M.roll > 0 || M.drop > 0 || M.dash > 0 || M.leap || M.stun > 0)) { I = { ...I, [b.want.k]: true }; b.want = null; } else if (b.want && --b.want.t <= 0) b.want = null;
   for (const f of b.fs) {
     for (const k of ['cd', 'sk', 'rollCd', 'inv', 'stun', 'slow', 'shield', 'flash', 'shake', 'lunge', 'power']) if (f[k] > 0) f[k]--;
@@ -174,14 +180,14 @@ export function stepArena(g, b, I) {
     if (f.me) { const l = Math.hypot(I.mx, I.my); if (l > 0.15) { ax = I.mx / Math.max(1, l); ay = I.my / Math.max(1, l); f.a = Math.atan2(ay, ax); } T = aimOf(b, f); b.aim = T; } else if (f.stun <= 0) [ax, ay, T] = think(g, b, f);
     if (f.stun > 0) { ax = ay = 0; }
     if (f.leap) { const L = f.leap; L.t++; const k = clamp(L.t / L.n, 0, 1); f.x = L.x0 + (L.x1 - L.x0) * k; f.y = L.y0 + (L.y1 - L.y0) * k; f.z = Math.sin(k * Math.PI) * (L.high ? 74 : 44); if (L.high && L.t > 0) f.inv = Math.max(f.inv, 2); if (L.t >= L.n) { f.leap = null; f.z = 0; ev(b, 'land', { x: f.x, y: f.y }); } moveF(b, f, 0, 0); continue; }
-    if (f.dash > 0) { f.dash--; const w = moveF(b, f, Math.cos(f.da) * f.dv, Math.sin(f.da) * f.dv); for (const o of b.fs) if (o !== f && !o.out && !f.dh.includes(o.id) && dist(o, f) < o.r + f.r + 3) { f.dh.push(o.id); strike(g, b, o, f, f.dp, f.del, { push: 6, pa: f.da }); } if (w && f.boss) { f.wall = 1; f.dash = 0; } continue; }
+    if (f.dash > 0) { f.dash--; const w = moveF(b, f, Math.cos(f.da) * f.dv, Math.sin(f.da) * f.dv); for (const o of b.fs) if (o !== f && !o.out && !f.dh.includes(o.id) && dist(o, f) < o.r + f.r + 3) { f.dh.push(o.id); strike(g, b, o, f, f.dp, f.del, { push: f.dult ? 2 : 6, pa: f.da, ult: f.dult, pierce: f.dult ? 1 : 0 }); } if (f.dash <= 0) f.dult = null; if (w && f.boss) { f.wall = 1; f.dash = 0; } continue; }
     if (f.hide) continue;
     if (f.roll > 0) { f.roll--; moveF(b, f, Math.cos(f.ra) * 4.3, Math.sin(f.ra) * 4.3); continue; }
     const sp = f.spd * (f.slow > 0 ? 0.6 : 1) * (f.me ? 1.18 : 1) * (f.shield > 0 ? 0.8 : 1); f.vx += (ax * sp - f.vx) * 0.24; f.vy += (ay * sp - f.vy) * 0.24;
     moveF(b, f, f.vx + f.kx, f.vy + f.ky); f.kx *= 0.82; f.ky *= 0.82; f.walk = (f.walk || 0) + Math.hypot(f.vx, f.vy); if (T && !f.me) f.a = angle(f, T); const look = T && (f.me ? I.fire || f.lunge > 0 : 1) ? T.x - f.x : ax; if (Math.abs(look) > 0.2) f.face = look > 0 ? 1 : -1;
     if (f.me) {
       if (I.roll && f.rollCd <= 0 && f.stun <= 0) { f.roll = ROLL; f.rollCd = ROLL_CD; f.inv = Math.max(f.inv, ROLL + 4); f.ra = ax || ay ? Math.atan2(ay, ax) : f.a; ev(b, 'flap', { x: f.x, y: f.y }); }
-      if (b.mode !== 'dodge') { if (I.fire && f.cd <= 0 && f.stun <= 0) { const a = T ? Math.atan2(T.y - T.n * 0.2 - (f.y - f.n * 0.22), T.x - f.x) : f.a; shoot(b, f, a, 4.6, { pow: 0.36, r: 4, life: 46, tint: f.el }); f.cd = 17; f.lunge = 7; ev(b, 'spit', { soft: 1 }); } if (I.skill && f.sk <= 0 && f.stun <= 0) useSkill(g, b, f, T); }
+      if (b.mode !== 'dodge') { if (I.fire && f.cd <= 0 && f.stun <= 0) { const a = T ? Math.atan2(T.y - T.n * 0.2 - (f.y - f.n * 0.22), T.x - f.x) : f.a; shoot(b, f, a, 4.6, { pow: 0.36, r: 4, life: 46, tint: f.el, basic: 1 }); f.cd = 17; f.lunge = 7; ev(b, 'spit', { soft: 1 }); } if (I.skill && f.sk <= 0 && f.stun <= 0) useSkill(g, b, f, T); if (I.ult) { if (f.ult >= ULT_MAX && castUlt(g, b, f)) return; if (f.ult >= ULT_MAX) { b.msg = '상대에게 더 가까이 가서 써요!'; b.mt = 70; } b.nope = 24; ev(b, 'no'); } }
       if (I.swap) swapIn(g, b);
     } else if (b.mode === 'dodge') { for (const s of b.shots) if (Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx) && Math.abs(s.x - f.x) < 70) moveF(b, f, 0, f.y > s.y ? 1 : -1); } else if (T && f.stun <= 0 && !f.act) {
       const d = dist(f, T); if (f.cd <= 0 && d < 170) { shoot(b, f, angle(f, T) + (b.rnd() - 0.5) * 0.34, f.minion ? 2.4 : 3, { pow: f.boss ? 0.55 : 0.5, r: 4, life: 74, tint: f.el }); f.cd = (f.boss ? 52 : f.minion ? 90 : 64) + b.rnd() * 34; f.lunge = 7; }
@@ -193,20 +199,23 @@ export function stepArena(g, b, I) {
   if (b.mode === 'royal' && !over && b.pt % 420 === 210) { const R = b.ring, a = b.rnd() * 6.283, q = b.rnd() * Math.min(R.r, 200) * 0.8, x = clamp(R.x + Math.cos(a) * q, 30, b.w - 30), y = clamp(R.y + Math.sin(a) * q, 40, b.h - 30); if (b.items.length < 4 && free(b, x, y, 12)) b.items.push({ x, y, kind: b.rnd() < 0.65 ? 'berry' : 'power', t: 0 }); } if (b.mode === 'duel' && !over && b.pt % 900 === 700 && !b.items.length) b.items.push({ x: b.w / 2 + (b.rnd() - 0.5) * 120, y: b.h / 2 + (b.rnd() - 0.5) * 80, kind: 'berry', t: 0 });
   for (const i of b.items) i.t++;
   for (let i = b.shots.length - 1; i >= 0; i--) {
-    const s = b.shots[i]; s.x += s.vx; s.y += s.vy; let dead = --s.life <= 0 || (!s.far && (s.x < 2 || s.y < 6 || s.x > b.w - 2 || s.y > b.h + 4));
-    if (!dead && !s.far && !s.pierce) for (const o of b.obs) if (Math.hypot(s.x - o.x, s.y + 4 - o.y) < o.r) { dead = true; ev(b, 'chip', { x: s.x, y: s.y, soft: 1 }); break; }
-    if (!dead && !over) for (const f of b.fs) { if (f === s.from || f.out || f.drop > 0 || f.hide || f.z > 14 || (s.from && f.team === s.from.team) || s.hit?.includes(f.id)) continue; if (Math.hypot(s.x - f.x, s.y - (f.y - f.n * 0.22)) < s.r + f.r) { if (f.shield > 0 && s.from) { s.from = f; s.vx *= -1.2; s.vy *= -1.2; s.life = 60; ev(b, 'guard', { x: s.x, y: s.y }); break; } if (f.inv > 0 && !s.pierce) continue; strike(g, b, f, s.from, s.pow, s.el, { slow: s.slow, push: s.push || 0.8, pa: Math.atan2(s.vy, s.vx) }); if (s.pierce) (s.hit = s.hit || []).push(f.id); else dead = true; break; } }
+    const s = b.shots[i]; if (s.home && !over) { const o = b.fs.filter((e) => !e.out && e.team !== s.from.team && !e.hide && !(e.drop > 0)).sort((p, q) => dist(p, s) - dist(q, s))[0]; if (o) { const v = Math.hypot(s.vx, s.vy), c0 = Math.atan2(s.vy, s.vx), d = Math.atan2(o.y - o.n * 0.22 - s.y, o.x - s.x) - c0, q = c0 + clamp(Math.atan2(Math.sin(d), Math.cos(d)), -s.home, s.home); s.vx = Math.cos(q) * v; s.vy = Math.sin(q) * v; } }
+    if (s.orb != null) { s.age = (s.age || 0) + 1; const R = Math.min(78, 26 + s.age * 0.9), q = s.orb + s.age * 0.075; s.x = s.from.x + Math.cos(q) * R; s.y = s.from.y - 6 + Math.sin(q) * R * 0.86; s.vx = -Math.sin(q); s.vy = Math.cos(q); if (s.age % s.again === 0) s.hit = []; if (s.from.out) s.life = 0; } else { s.x += s.vx; s.y += s.vy; } let dead = --s.life <= 0 || (!s.far && (s.x < 2 || s.y < 6 || s.x > b.w - 2 || s.y > b.h + 4));
+    if (!dead && !s.far && !s.pierce && !s.fly) for (const o of b.obs) if (Math.hypot(s.x - o.x, s.y + 4 - o.y) < o.r) { dead = true; ev(b, 'chip', { x: s.x, y: s.y, soft: 1 }); break; }
+    if (!dead && !over) for (const f of b.fs) { if (f === s.from || f.out || f.drop > 0 || f.hide || (f.z > 14 && !s.ult) || (s.from && f.team === s.from.team) || s.hit?.includes(f.id)) continue; if (Math.hypot(s.x - f.x, s.y - (f.y - f.n * 0.22)) < s.r + f.r) { if (f.shield > 0 && s.from && !s.ult) { s.from = f; s.basic = 0; s.vx *= -1.2; s.vy *= -1.2; s.life = 60; ev(b, 'guard', { x: s.x, y: s.y }); break; } if (f.inv > 0 && !s.pierce) continue; const hit = strike(g, b, f, s.from, s.pow, s.el, { slow: s.slow, push: s.push || 0.8, pa: Math.atan2(s.vy, s.vx), ult: s.ult, pierce: s.ult ? 1 : 0 }); if (hit && s.basic && s.from === M && M.ult < ULT_MAX) { M.ult++; if (M.ult === ULT_MAX) { ev(b, 'ready', { x: M.x, y: M.y - 10 }); pop(b, M, '필살기 준비!', 1); } } if (s.pierce) (s.hit = s.hit || []).push(f.id); else dead = true; break; } }
     if (dead) { if (s.boom && !over) zone(b, s.from, { x: s.x, y: s.y + 4, r: s.boom, warn: 0, life: 8, pow: s.bp, el: s.el, push: 3 }); b.shots.splice(i, 1); }
   }
   for (let i = b.zones.length - 1; i >= 0; i--) {
-    const z = b.zones[i]; z.t++; if (z.spin && z.t > z.warn) z.a += z.spin; if (z.from?.out && z.t < z.warn) { b.zones.splice(i, 1); continue; }
-    if (z.t === z.warn + 1 && !z.show) ev(b, z.linger ? 'sk_bounce' : `el_${z.el}`, { x: z.x, y: z.y, r: z.r, zone: z, soft: z.beam && !z.from ? 0 : 1 });
-    if (z.t > z.warn && !z.show && !over) for (const f of b.fs) { if (f.out || f === z.from || f.hide || f.z > 14 || z.hit.includes(f.id) || !inZone(z, f)) continue; if (strike(g, b, f, z.from, z.pow, z.el, { push: z.push, stun: z.stun }) || f.inv <= 0) { if (z.linger) { z.next = z.next || {}; z.hit.push(f.id); z.next[f.id] = 34; } else z.hit.push(f.id); } }
+    const z = b.zones[i]; z.t++; if (z.stick) { z.x = z.from.x; z.y = z.from.y - 4; } if (z.track && !z.track.out && z.t < z.warn - 5) { z.x += (z.track.x - z.x) * 0.3; z.y += (z.track.y - z.y) * 0.3; } if (z.again && z.t > z.warn && (z.t - z.warn) % z.again === 0) z.hit = []; if (z.spin && z.t > z.warn) z.a += z.spin; if (z.from?.out && z.t < z.warn) { b.zones.splice(i, 1); continue; }
+    if (z.t === z.warn + 1 && !z.show && !z.dead) ev(b, z.linger ? 'sk_bounce' : `el_${z.el}`, { x: z.x, y: z.y, r: z.r, zone: z, soft: z.beam && !z.from ? 0 : 1 });
+    if (z.t > z.warn && !z.show && !z.dead && !over) for (const f of b.fs) { if (f.out || f === z.from || f.hide || (f.z > 14 && !z.ult) || z.hit.includes(f.id) || !inZone(z, f)) continue; if (strike(g, b, f, z.from, z.pow, z.el, { push: z.push, stun: z.stun, slow: z.slow, ult: z.ult, pierce: z.ult ? 1 : 0 }) || f.inv <= 0) { if (z.linger) { z.next = z.next || {}; z.hit.push(f.id); z.next[f.id] = 34; } else z.hit.push(f.id); } }
     if (z.linger && z.next) for (const k in z.next) if (--z.next[k] <= 0) { delete z.next[k]; z.hit = z.hit.filter((q) => q !== +k); }
     if (z.t > z.warn + z.life) { if (z.cloud) zone(b, z.from, { x: z.x, y: z.y, r: 32, warn: 0, life: 120, pow: 0.28, linger: 1, el: z.el }); b.zones.splice(i, 1); }
   }
   if (!over) {
     if (b.mode === 'dodge') { if (b.left > 0) b.left--; else if (M.hp !== b.foe.hp && !M.out && !b.foe.out) { const w = M.hp > b.foe.hp ? b.foe : M; knock(g, b, w, null); } }
-    if (M.out) { b.phase = 'lose'; b.pt = 0; b.msg = b.mode === 'dodge' ? '아깝다! 상대가 더 오래 버텼어요' : '스톤몬이 쓰러졌다…'; b.mt = 999; ev(b, 'lose'); } else if (b.fs.every((f) => f.me || f.out)) { b.phase = 'win'; b.pt = 0; b.msg = b.mode === 'dodge' ? '끝까지 버텼다!' : b.mode === 'royal' ? '최후의 하나!' : '이겼다!'; b.mt = 999; b.shots = []; b.zones = []; ev(b, 'win'); }
+    if (M.out) { b.phase = 'lose'; b.pt = 0; b.msg = b.mode === 'dodge' ? '아깝다! 상대가 더 오래 버텼어요' : '스톤몬이 쓰러졌다…'; b.mt = 999; ev(b, 'lose'); } else if (b.fs.every((f) => f.me || f.out)) { b.phase = 'win'; b.pt = 0; b.msg = b.mode === 'dodge' ? '끝까지 버텼다!' : b.mode === 'royal' ? '최후의 하나!' : '이겼다!'; b.mt = 999; b.shots = []; b.zones = []; b.casts = []; b.wells = []; ev(b, 'win'); }
   }
 }
+
+wire({ dist, clamp, angle, ev, pop, strike, zone });
