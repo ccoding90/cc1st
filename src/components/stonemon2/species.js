@@ -118,10 +118,18 @@ const pick = (f) => DEX.filter(f).map((s) => s.id);
 export const POOLS = {
   trainer: [
     [pick((s) => s.el === 'primal' && s.tier === 1)],
-    [pick((s) => s.el === 'fire' && s.tier <= 2), [idOf('화염랩터')]],
+    [pick((s) => s.el === 'fire' && s.tier <= 2 && s.name !== '티랑이'), [idOf('화염랩터')]],
     [pick((s) => (s.el === 'grass' || s.el === 'poison') && s.tier <= 2), [idOf('버섯고')]],
     [pick((s) => s.el === 'ice' && s.tier <= 3 && s.name !== '빙결맘모스'), [idOf('빙결맘모스')], [idOf('백야')]],
+    [pick((s) => (s.el === 'earth' || s.el === 'wind') && s.tier === 2), [idOf('모래상어룡')]],
+    [pick((s) => s.el === 'thunder' && s.tier <= 2), [idOf('뼈다귀룡')]],
+    [[idOf('꼬마렉스')], [idOf('폭풍의 케찰코아틀')], [idOf('스톤몬왕')]],
   ],
+  rival: [ // 배틀로얄에 끼어드는 스톤몬 (맵 번호별)
+    [1], pick((s) => (s.el === 'fire' && s.tier <= 3) || (s.el === 'earth' && s.tier === 1)), pick((s) => (s.el === 'grass' || s.el === 'poison') && s.tier <= 3), pick((s) => (s.el === 'ice' && s.tier <= 2) || (s.el === 'primal' && s.tier <= 3)),
+    pick((s) => (s.el === 'earth' || s.el === 'wind') && s.tier <= 3), pick((s) => (s.el === 'thunder' || s.el === 'water') && s.tier <= 3), pick((s) => s.tier >= 3 && !['스톤몬왕', '백야'].includes(s.name)),
+  ],
+  minion: [idOf('찌릿이'), idOf('콩알돌'), idOf('장갑돌이')],
   wild: { // 스킬 종류별: 관문 앞에서 그 관문을 뚫을 수 있는 친구가 나온다
     glide: [idOf('프테리'), idOf('솔바람'), ...pick((s) => s.skill === 'glide' && s.gen === 1 && s.tier <= 2)],
     dash: pick((s) => s.skill === 'dash' && s.tier <= 2 && ['primal', 'earth'].includes(s.el)),
@@ -131,7 +139,9 @@ export const POOLS = {
     freeze: pick((s) => s.skill === 'freeze' && s.tier <= 2),
     surf: pick((s) => s.skill === 'surf' && s.tier <= 2),
     blink: pick((s) => s.skill === 'blink' && s.tier <= 2),
+    bounce: pick((s) => s.skill === 'bounce' && s.tier <= 2),
+    quake: pick((s) => s.skill === 'quake' && s.tier <= 2),
   },
 };
 // 이 버전에서 실제로 만나고 탈 수 있는 종
-export const APPEARING = [...new Set([...STARTERS, ...POOLS.trainer.flat(2), ...Object.values(POOLS.wild).flat()])].sort((a, b) => a - b);
+export const APPEARING = [...new Set([...STARTERS, ...POOLS.trainer.flat(2), ...POOLS.rival.flat(), ...Object.values(POOLS.wild).flat()])].sort((a, b) => a - b);

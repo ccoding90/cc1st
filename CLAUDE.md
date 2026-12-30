@@ -35,7 +35,7 @@ npm run build      # 배포와 같은 빌드 확인
 | `src/components/GameHub.jsx` 외 `*Game.jsx` | 게임 허브와 각 게임 |
 | `src/components/coffee/` | 커피내기 공통 로직 (`games.js`에 게임 등록) |
 | `src/components/stonemon/`, `threejo/` | 대형 게임 엔진 |
-| `src/components/stonemon2/` | 스톤몬스터2 (`/stone-monster-2`). `config.js` 지명, `species.js` 도감 150종(한 줄 추가로 신규 등록), `stages.js` 맵, `sim.js` 이동 규칙, `battle.js` 대결, `story.js` 대본·기억 조각, `scenery.js` 배경, `terrain.js` 땅, `cast.js` 인물, `pics.js` 장면 그림, `light.js` 빛, `draw.js`·`art.js` 도트 그림, `game.js` 화면·입력 |
+| `src/components/stonemon2/` | 스톤몬스터2 (`/stone-monster-2`). `config.js` 지명, `species.js` 도감 150종(한 줄 추가로 신규 등록), `stages.js` 맵, `sim.js` 이동 규칙, `battle.js` 능력치·포식, `arena.js` 실시간 대결 규칙(배틀로얄·일대일·피하기), `race.js` 달리기 대결, `fightview.js` 대결 화면, `story.js` 대본·기억 조각, `scenery.js` 배경, `terrain.js` 땅, `cast.js` 인물, `pics.js` 장면 그림, `light.js` 빛, `draw.js`·`art.js` 도트 그림, `game.js` 화면·입력 |
 | `src/firebase.js` | Firestore 초기화 |
 | `public/` | 정적 파일: `ads.txt`, `robots.txt`, `sitemap.xml`, `_redirects`, `coffee-bet/*/index.html`(단독 게임 페이지) |
 | `style.css` | 전역 스타일 (테스트 화면은 `.mbti-wrapper` 계열 클래스) |

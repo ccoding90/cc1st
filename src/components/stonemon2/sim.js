@@ -36,6 +36,7 @@ export function loadStage(run, cp = -1, doneTrainers = []) {
     if (e.kind === 'wild') { o.sid = choose(g, POOLS.wild[e.skill]); }
     if (e.kind === 'egg') { o.sid = STARTERS[e.pick]; o.done = run.team.length > 0; }
     if (e.kind === 'log') { o.x0 = e.x; o.y0 = e.y; }
+    if (e.kind === 'roller') o.x0 = e.x;
     if (e.kind === 'vine') { o.a = 0.5; o.va = 0; o.t = e.phase; }
     if (e.kind === 'crumble') { o.y0 = e.y; }
     if (e.kind === 'icicle') { o.y0 = e.y; }
@@ -53,8 +54,8 @@ export function loadStage(run, cp = -1, doneTrainers = []) {
 }
 function groundY(g, x) { const tx = Math.floor(x / TS); for (let r = 0; r < ROWS; r++) if (isSolid(tile(g, tx, r)) && !isSolid(tile(g, tx, r - 1)) && r > 4) return r * TS; return 14 * TS; }
 export function runOf(g) { // 스테이지를 넘어 이어지는 기록만
-  const { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls, seen } = g;
-  return { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls, seen };
+  const { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls, seen, path } = g;
+  return { seed, stage, hearts, maxHearts, team, cur, eaten, wins, pow, frames, falls, seen, path };
 }
 export const tile = (g, x, y) => (x < 0 || x >= g.w ? T.SOLID : y < 0 ? (g.tiles[x] === T.SOLID ? T.SOLID : T.AIR) : y >= ROWS ? T.AIR : g.tiles[y * g.w + x]);
 const setT = (g, x, y, v) => { if (x >= 0 && x < g.w && y >= 0 && y < ROWS) g.tiles[y * g.w + x] = v; };
@@ -82,7 +83,7 @@ function moveX(g, dx) {
   p.vx = 0; return true;
 }
 function platforms(g) { // 움직이는 · 무너지는 발판 (위에서만 밟힘)
-  return g.ents.filter((e) => (e.kind === 'crumble' && e.s < 2) || e.kind === 'log');
+  return g.ents.filter((e) => (e.kind === 'crumble' && e.s < 2) || e.kind === 'log' || (e.kind === 'phase' && e.on));
 }
 function moveY(g, dy) {
   const p = g.p; const b0 = p.y + p.h; p.y += dy; p.on = -1;
@@ -266,6 +267,11 @@ export function step(g, I) {
   p.glide = false;
   if (p.dash <= 0) { p.vy = Math.min(VMAX, p.vy + GRAV); if (I.jumpHeld && p.vy > 0.85 && riding(g, 'glide')) { p.vy = 0.85; p.glide = true; } }
 
+  // ── 바닥과 바람 ──
+  for (const e of g.ents) if ((e.kind === 'belt' || e.kind === 'draft') && p.x + p.w / 2 > e.x && p.x + p.w / 2 < e.x1) {
+    if (e.kind === 'belt') { if (p.ground && p.on < 0) moveX(g, e.dir * e.v); } else if (p.y > e.top && p.dash <= 0) { p.vy = Math.max(p.vy - 0.8, -3.6); p.lift = 1; } else if (p.dash <= 0) p.vy = Math.min(p.vy, 0.6);
+  }
+
   // ── 이동 · 충돌 ──
   if (p.on >= 0) { const e = g.ents[p.on]; if (e && e.dx) moveX(g, e.dx); if (e && e.kind === 'log' && e.dy) p.y += e.dy; }
   const x0 = p.x, wasG = p.ground;
@@ -296,7 +302,7 @@ export function step(g, I) {
   if (p.ground && p.on < 0 && !p.inv) {
     const tx = Math.floor((p.x + p.w / 2) / TS), fy = Math.floor((p.y + p.h + 1) / TS); let ok = true;
     for (let d = -1; d <= 1; d++) { const t = tile(g, tx + d, fy), a = tile(g, tx + d, fy - 1); if (!isSolid(t) || t === T.FROZEN || a === T.THORN || a === T.SPIKE) ok = false; }
-    if (ok && !g.ents.some((e) => (e.kind === 'geyser' || e.kind === 'spore') && Math.abs(e.x - p.x) < 34)) g.safe = { x: p.x, y: p.y + p.h };
+    if (ok && !g.ents.some((e) => ['geyser', 'spore', 'laser', 'press'].includes(e.kind) && Math.abs(e.x - p.x) < 34) && !g.ents.some((e) => e.kind === 'roller' && p.x > e.x0 - 24 && p.x < e.x0 + e.len + 24)) g.safe = { x: p.x, y: p.y + p.h };
   }
 }
 
@@ -336,9 +342,13 @@ export function stepEnts(g, I) {
       case 'meteor': {
         const inZ = cx > e.x - 60 && cx < e.x1;
         if (inZ && g.t % e.every === 0) { const tx = Math.max(e.x, Math.min(e.x1, cx + p.vx * 34 + (rand(g) - 0.35) * 120)); (e.list = e.list || []).push({ x: tx + 95, y: -30, tx, t: 0 }); if (e.list.length > 8) e.list.shift(); }
-        if (e.list) for (let i = e.list.length - 1; i >= 0; i--) { const r = e.list[i]; r.t++; if (r.t < 34) continue; r.x -= 1.5; r.y += 3.7; if (overlap(p, r.x - 6, r.y - 6, 12, 12)) { if (p.shield <= 0) hurt(g, 'fire'); r.y = 9999; } if (r.y > 9000 || isSolid(tile(g, Math.floor(r.x / TS), Math.floor((r.y + 6) / TS))) || r.y > ROWS * TS) { fx(g, 'burst', r.x, Math.min(r.y, 9000)); if (r.y < 9000) sfx(g, 'boom'); e.list.splice(i, 1); } }
+        if (e.list) for (let i = e.list.length - 1; i >= 0; i--) { const r = e.list[i]; r.t++; if (r.t < 34) continue; r.x -= 1.5; r.y += 3.7; if (overlap(p, r.x - 6, r.y - 6, 12, 12)) { if (p.shield <= 0) hurt(g, e.look === 'star' ? 'star' : 'fire'); r.y = 9999; } if (r.y > 9000 || isSolid(tile(g, Math.floor(r.x / TS), Math.floor((r.y + 6) / TS))) || r.y > ROWS * TS) { fx(g, 'burst', r.x, Math.min(r.y, 9000)); if (r.y < 9000) sfx(g, 'boom'); e.list.splice(i, 1); } }
         break;
       }
+      case 'laser': { const c = (g.t + e.phase) % e.period, on = e.period * 0.62; e.s = c > on ? 2 : c > on - 34 ? 1 : 0; e.k = c; if (Math.floor(c) === Math.floor(on) + 1 && !far) sfx(g, 'zap'); if (e.s === 2 && overlap(p, e.x + 5, e.y - e.h, 6, e.h)) hurt(g, 'spark'); break; }
+      case 'press': { const c = (g.t + e.phase) % 210; e.s = c < 100 ? 0 : c < 126 ? 1 : c < 134 ? 2 : c < 168 ? 3 : 4; e.d = e.s < 2 ? 0 : e.s === 2 ? (c - 126) / 8 : e.s === 3 ? 1 : 1 - (c - 168) / 42; if (c === 134 && !far) { sfx(g, 'boom'); fx(g, 'dust', e.x + e.w / 2, e.y); } const b = e.y - e.h + e.h * e.d; if (e.d > 0 && (e.s === 2 || e.s === 3) && overlap(p, e.x + 2, b - 90, e.w - 4, 90)) hurt(g, 'crush'); break; }
+      case 'phase': { const c = (g.t + e.phase) % 210; e.k = c; const on = c < 140; if (e.on && !on && p.on === e.id) { p.on = -1; p.ground = false; } e.on = on; break; }
+      case 'roller': { const a = (g.t * e.v) % (e.len * 2); e.x = e.x0 + (a < e.len ? a : e.len * 2 - a); e.rot = (e.x - e.x0) / 9; const y = e.look === 'saw' ? 12 : 9 + Math.abs(Math.sin(g.t / 13)) * 7; e.up = y; if (overlap(p, e.x - 6, e.y - y - 6, 12, 14)) hurt(g, 'spike'); break; }
       case 'spore': { const c = (g.t + e.phase) % 210; e.k = c; e.r = c < 95 ? 0 : c < 110 ? ((c - 95) / 15) * 27 : c < 185 ? 27 : ((210 - c) / 25) * 27; if (e.r > 14) { const dx = cx - (e.x + 8), dy = p.y + p.h / 2 - (e.y - 14); if (dx * dx + dy * dy < (e.r + 5) ** 2) hurt(g, 'poison'); } break; }
       case 'icicle':
         if (e.s === 0) { if (Math.abs(e.x + 8 - cx) < 30 && p.y > e.y) { e.s = 1; e.t = 0; sfx(g, 'crack'); } } else if (e.s === 1) { if (++e.t > 24) { e.s = 2; e.vy = 0; } } else if (e.s === 2) { e.vy = Math.min(7, e.vy + 0.36); e.y += e.vy; if (overlap(p, e.x + 4, e.y, 8, 20)) { hurt(g, 'cold'); e.s = 3; e.t = 0; fx(g, 'ice', e.x + 8, e.y + 14); } else if (isSolid(tile(g, Math.floor((e.x + 8) / TS), Math.floor((e.y + 18) / TS)))) { e.s = 3; e.t = 0; fx(g, 'ice', e.x + 8, e.y + 14); if (!far) sfx(g, 'ice'); } } else if (++e.t > 190) { e.s = 0; e.y = e.y0; }

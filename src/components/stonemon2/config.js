@@ -3,7 +3,7 @@ export const NAMES = {
   game: '스톤몬스터2',
   hero: '스톤이',
   village: 'GG타운',
-  stages: ['', '화염맵', '숲지대맵', '겨울맵'],
+  stages: ['', '화염맵', '숲지대맵', '겨울맵', '사막맵', '기계도시맵', '별하늘맵'],
 };
 NAMES.stages[0] = NAMES.village; // 첫 스테이지 = 마을
 export const SAVE_KEY = 'ccgg_stonemon2_run';

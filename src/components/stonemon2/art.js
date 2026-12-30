@@ -99,6 +99,11 @@ export function tileImg(th, kind, v = 0) {
     case 'spike': for (let i = 0; i < 4; i++) { const a = i * 4; px(a + 1, 6, 1, 10, '#d8ecfa'); px(a + 2, 9, 1, 7, '#8ab4d8'); px(a, 11, 1, 5, '#b0d4ee'); px(a + 3, 13, 1, 3, '#6a94c0'); } break;
     case 'fence': px(3, 0, 10, 16, '#2a1c2c'); px(4, 0, 8, 16, '#b07c44'); px(4, 0, 2, 16, '#d8a868'); px(10, 0, 2, 16, '#7a5028'); px(0, 5, 16, 4, '#2a1c2c'); px(0, 6, 16, 2, '#c89050'); break;
     case 'bridge': px(0, 1, 16, 7, '#2a1c2c'); px(0, 2, 16, 5, v ? '#5a9ad8' : '#6aaae4'); px(0, 2, 16, 1, '#c8e4ff'); px(3, 4, 3, 2, '#f0b84a'); px(11, 4, 3, 2, '#f0b84a'); break;
+    case 'sandrock': px(0, 0, 16, 16, '#4c2828'); px(1, 1, 14, 14, '#c08450'); px(1, 1, 14, 2, '#f4cc88'); px(1, 12, 14, 3, '#8c5438'); px(1, 7, 14, 1, '#a46c40'); for (const [a, b] of [[4, 1], [5, 3], [5, 5], [7, 6], [8, 8], [8, 10], [7, 12], [9, 7], [11, 6], [12, 5], [3, 6]]) px(a, b, 2, 2, '#4c2828'); break;
+    case 'cactile': px(3, 2, 10, 14, '#1c4440'); px(4, 1, 8, 15, '#1c4440'); px(4, 2, 8, 14, '#4c8c50'); px(5, 2, 2, 14, '#94c464'); px(9, 2, 2, 14, '#34704c'); for (const [a, b] of [[2, 4], [13, 6], [2, 9], [13, 11], [6, 0], [2, 13], [7, 6], [8, 11]]) px(a, b, 1, 2, '#fff4d0'); px(6, 0, 4, 2, '#ff7c9c'); break;
+    case 'bonespike': for (let i = 0; i < 3; i++) { const a = i * 5; px(a + 2, 4 + (i % 2) * 2, 1, 12, '#fff8e0'); px(a + 3, 8, 1, 8, '#c8b094'); px(a + 1, 9, 1, 7, '#ecdcc0'); px(a, 13, 1, 3, '#a08870'); } break;
+    case 'steel': px(0, 0, 16, 16, '#1c1828'); px(1, 1, 14, 14, '#747c90'); px(1, 1, 14, 2, '#c8d0dc'); px(1, 13, 14, 2, '#444a5c'); for (const [a, b] of [[2, 3], [12, 3], [2, 11], [12, 11]]) px(a, b, 2, 2, '#e8ecf4'); for (const [a, b] of [[5, 3], [6, 5], [7, 6], [8, 8], [7, 10], [9, 11], [10, 7]]) px(a, b, 2, 1, '#1c1828'); px(6, 7, 1, 2, '#ff9c4c'); break;
+    case 'steelspike': for (let i = 0; i < 4; i++) { const a = i * 4; px(a + 1, 5, 1, 11, '#e8ecf4'); px(a + 2, 8, 1, 8, '#848ca4'); px(a, 11, 1, 5, '#b8c0cc'); px(a + 3, 13, 1, 3, '#4c5468'); } px(0, 14, 16, 2, '#2c2838'); break;
     default: break;
   }
   tc.set(key, cv); return cv;

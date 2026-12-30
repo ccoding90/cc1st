@@ -3,7 +3,7 @@
 import { createGame } from './game.js';
 
 const FONT_CSS = 'https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css'; // 1편과 같은 도트 글꼴 (SIL OFL)
-export function mountGame(host, { onShare, instant } = {}) {
+export function mountGame(host, { onShare, instant, unlock } = {}) {
   if (!document.querySelector(`link[href="${FONT_CSS}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FONT_CSS; l.onload = () => { for (const w of [400, 700]) document.fonts?.load(`${w} 12px Galmuri11`, '가').catch(() => {}); }; document.head.appendChild(l); }
   const box = document.createElement('div'); const base = { position: 'relative', width: '100%', height: '100%', inset: 'auto', zIndex: 'auto', background: '#1e1426', overflow: 'hidden' };
   Object.assign(box.style, base); host.appendChild(box);
@@ -24,6 +24,6 @@ export function mountGame(host, { onShare, instant } = {}) {
   }
   const sync = () => { if (native && full && !fsEl()) { native = false; setFull(false); } };
   document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
-  game = createGame(box, { onFull: setFull, onShare, instant });
+  game = createGame(box, { onFull: setFull, onShare, instant, unlock });
   return { game, destroy() { setFull(false); document.removeEventListener('fullscreenchange', sync); document.removeEventListener('webkitfullscreenchange', sync); game.destroy(); box.remove(); } };
 }

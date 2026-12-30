@@ -1,6 +1,8 @@
 // 🎭 등장인물 — 대화창 초상화(56x56)와 필드에 서 있는 모습. 한 인물의 색과 특징을 한 곳(CAST)에 적는다
 import { Px, C, ramp, noise, bayer } from './px.js';
 import { canvas } from './art.js';
+import { monsterCanvas } from './pixel.js';
+import { idOf } from './species.js';
 
 const SKIN = ['#8c4c50', '#cc8470', '#f0b890', '#ffdcb8'];
 export const CAST = {
@@ -15,11 +17,19 @@ export const CAST = {
   king: { name: '얼음왕 백한', skin: ['#4c5484', '#9098c0', '#ccd0e4', '#f4f4ff'], hair: ['#7c8cb8', '#c0d0ec', '#ffffff'], cloth: ['#141c44', '#28386c', '#4c649c', '#8cacd8'], eye: '#50b8f0', long: 1, crown: 1, fur: 1 },
   boy: { name: '어린 백한', skin: SKIN, hair: ['#6c7ca8', '#b0c0e0', '#f0f4ff'], cloth: ['#28386c', '#4c6cac', '#84acdc', '#c8e4ff'], eye: '#3c78b8', kid: 1, spiky: 1, scarf: ['#8c2c40', '#dc5c5c', '#ffb09c'] },
   voice: { name: '돌알 속 목소리', orb: 2 },
+  gear: { name: '태엽이', orb: 3 },
+  hanui: { name: '모래 달리기꾼 하늬', skin: ['#6c3c30', '#a86c4c', '#d8a070', '#f8d09c'], hair: ['#1c1420', '#4c2c30', '#8c5c48'], cloth: ['#1c4c5c', '#3c8c94', '#7cc8b8', '#d8f4d0'], eye: '#5c3414', kid: 1, spiky: 1, scarf: ['#a84c2c', '#ec8c44', '#ffd88c'] },
+  saran: { name: '모래지기 사란', skin: ['#5c3428', '#945c40', '#c48c60', '#ecc08c'], hair: ['#5c2c3c', '#944c50', '#cc8468'], cloth: ['#6c2c34', '#b05c40', '#e8a45c', '#ffe0a0'], eye: '#2c8c84', long: 1, hood: ['#7c3c3c', '#c87c4c', '#f8c880'], mark: '#3cb8a4' },
+  bolt: { name: '검문 로봇 볼트', robot: 1, skin: ['#3c4458', '#6c7890', '#a0acc0', '#dce4ee'], hair: ['#2c3044', '#4c5468', '#7c869c'], cloth: ['#1c2c4c', '#34588c', '#5c94c4', '#a0dcf0'], eye: '#ff5c4c' },
+  mujin: { name: '태엽장인 무진', skin: SKIN, hair: ['#5c5c70', '#a0a0b4', '#e0e0ec'], cloth: ['#3c2420', '#744430', '#ac7848', '#e0b878'], eye: '#5c4420', beard: 1, goggles: 1, scarf: ['#2c3c5c', '#4c6c94', '#8cb4d0'] },
+  ara: { name: '별지기 아라', skin: ['#4c4484', '#8478bc', '#bcb0e4', '#f0e8ff'], hair: ['#3c2c8c', '#7c64dc', '#d0c0ff'], cloth: ['#181444', '#342c84', '#6c60c8', '#c0b8ff'], eye: '#ffc85c', long: 1, stars: 1, mark: '#ffe08c', scarf: ['#8c7434', '#e0c060', '#fff4b0'] },
+  stoneking: { name: '스톤몬왕', mon: '스톤몬왕' },
 };
 function poly(P, pts, f) { const ys = pts.map((p) => p[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; if ((ay <= y && by > y) || (by <= y && ay > y)) xs.push(ax + ((y - ay) / (by - ay)) * (bx - ax)); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.ceil(xs[i]); x <= xs[i + 1]; x++) f(x, y); } }
 const cache = {};
 export function portrait(who, mood = 'n') {
   const key = `${who}|${mood}`; if (cache[key]) return cache[key]; const c = CAST[who], P = new Px(56, 56), INK = C('#1c1024');
+  if (c.mon) return (cache[key] = kingFace(mood)); if (c.orb === 3) { bird(P, 28, 32, 1.9, mood); P.outline(INK); return (cache[key] = P.toCanvas()); } if (c.robot) { robot(P, c, mood); P.outline(INK); return (cache[key] = P.toCanvas()); }
   if (c.orb) { const R = ramp(c.orb === 1 ? ['#e08c2c', '#ffd45c', '#fff8b8', '#ffffff'] : ['#1c5c7c', '#40b8b8', '#b0fff0', '#ffffff'], 8); for (let y = 0; y < 56; y++) for (let x = 0; x < 56; x++) { const d = Math.hypot(x - 28, y - 30) / 26; if (d < 1 && (1 - d) ** 1.4 * 1.1 > bayer(x, y)) P.set(x, y, R[Math.min(3, Math.floor((1 - d) * 5))]); } P.ell(28, 30, 13, 12, (x, y, u, v) => P.tone(x, y, R, 0.9 - (u * u + v * v) * 0.32 - v * 0.14, 0.3)); if (c.orb === 1) { for (const s of [-1, 1]) { P.ell(28 + s * 17, 23, 8, 5, (x, y, u) => P.tone(x, y, R, 0.8 - Math.abs(u) * 0.3)); P.line(28 + s * 4, 18, 28 + s * 8, 9, R[1]); P.rect(28 + s * 8 - 1, 7, 3, 3, R[6]); } eyes(P, 28, 30, 5, mood, '#7c3c14', 0); } P.outline(C(c.orb === 1 ? '#a85c1c' : '#1c4c64')); return (cache[key] = P.toCanvas()); }
   const S = ramp(c.skin, 7), H = ramp(c.hair, 7), K = ramp(c.cloth, 7), F = c.scarf && ramp(c.scarf, 5), k = c.kid ? 1 : 0, hx = 28, hy = k ? 30 : 26, rx = k ? 13 : 11, ry = k ? 12 : 13;
   const hairTone = (o = 0) => (x, y) => P.tone(x, y, H, 0.62 - (y - hy) / 46 - (x - hx) / 60 + (noise(x / 1.6, y / 7, 3) - 0.5) * 0.7 + o, 0.3);
@@ -41,9 +51,19 @@ export function portrait(who, mood = 'n') {
   if (c.antler) for (const s of [-1, 1]) { const B = ramp(['#4c3030', '#8c6444', '#d8b47c'], 5); for (const [x0, y0, x1, y1, w] of [[6, -14, 13, -24, 3], [13, -24, 22, -25, 2], [12, -22, 11, -26, 2], [17, -25, 19, -20, 2]]) P.line(hx + s * x0, Math.max(1, hy + y0), hx + s * x1, Math.max(1, hy + y1), B[s < 0 ? 4 : 2], w); P.clump(hx + s * 20, 3, 4, 3, ramp(['#2c6c3c', '#7cc85c', '#e0f89c'], 5), { seed: 5 + s, grain: 2 }); }
   if (c.crown) { const I = ramp(['#2c78b8', '#7cd4f4', '#ffffff'], 6); for (const [d, h] of [[-10, 8], [-5, 12], [0, 16], [5, 12], [10, 8]]) poly(P, [[hx + d - 3, hy - 13], [hx + d + 3, hy - 13], [hx + d, Math.max(0, hy - 13 - h)]], (x, y) => P.tone(x, y, I, 0.75 - (x - hx - d) * 0.14, 0.3)); P.rect(hx - 13, hy - 14, 27, 3, I[2]); P.rect(hx - 13, hy - 14, 27, 1, I[5]); P.rect(hx - 1, hy - 14, 3, 3, C('#c87cff')); }
   if (c.helm) { const I = ramp(['#3c4870', '#8c9cc4', '#dce8f8', '#ffffff'], 7); poly(P, [[hx - 15, hy + 6], [hx - 15, hy - 8], [hx - 8, hy - 17], [hx + 8, hy - 17], [hx + 15, hy - 8], [hx + 15, hy + 6], [hx + 11, hy + 3], [hx + 11, hy - 5], [hx + 2, hy - 6], [hx, hy - 1], [hx - 2, hy - 6], [hx - 11, hy - 5], [hx - 11, hy + 3]], (x, y) => P.tone(x, y, I, 0.7 - (x - hx) / 36 - (y - hy) / 60, 0.3)); P.line(hx, hy - 17, hx, hy - 3, I[6]); for (let i = 0; i < 9; i++) P.clump(hx + 2 + i * 2.4, Math.max(4, hy - 21 + i * i * 0.22), 4, 3, ramp(['#1c3c7c', '#4c94e0', '#c0ecff'], 5), { seed: i, grain: 2 }); }
+  if (c.hood) { const Q = ramp(c.hood, 7); poly(P, [[hx - 18, 50], [hx - 16, hy - 6], [hx - 9, hy - 17], [hx + 2, hy - 19], [hx + 11, hy - 15], [hx + 16, hy - 5], [hx + 18, 50], [hx + 12, 50], [hx + 11, hy - 2], [hx + 6, hy - 9], [hx - 2, hy - 11], [hx - 9, hy - 7], [hx - 12, hy + 2], [hx - 12, 50]], (x, y) => P.tone(x, y, Q, 0.7 - (x - hx) / 40 - (y - hy) / 90 + (noise(x / 3, y / 8, 5) - 0.5) * 0.4, 0.3)); P.rect(hx - 8, hy - 9, 16, 1, Q[6]); P.rect(hx - 1, hy - 11, 3, 4, C('#3cd4bc')); P.set(hx, hy - 10, C('#ffffff')); }
+  if (c.goggles) { for (const s of [-1, 1]) { P.ell(hx + s * 6, hy - 9, 5, 4.4, C('#5c4030')); P.ell(hx + s * 6, hy - 9, 3.6, 3, C('#7cd8e8')); P.rect(hx + s * 6 - 2, hy - 11, 2, 1, C('#ffffff')); } P.rect(hx - 14, hy - 10, 4, 2, C('#3c2820')); P.rect(hx + 11, hy - 10, 4, 2, C('#3c2820')); P.rect(hx - 1, hy - 10, 3, 2, C('#c89c5c')); }
+  if (c.stars) for (const [x, y, z] of [[-10, -13, 2], [0, -17, 3], [11, -12, 2], [16, 6, 1], [-16, 10, 1]]) { P.rect(hx + x - z, hy + y, z * 2 + 1, 1, C('#ffe89c')); P.rect(hx + x, hy + y - z, 1, z * 2 + 1, C('#ffe89c')); P.set(hx + x, hy + y, C('#ffffff')); }
   if (c.plaster) { P.rect(hx - 11, hy + 4, 5, 3, C('#fff0d0')); P.rect(hx - 9, hy + 5, 1, 1, C('#d8a888')); }
   P.outline(INK); return (cache[key] = P.toCanvas());
 }
+function bird(P, cx, cy, k, mood) { // 태엽 새
+  const B = ramp(['#6c4424', '#b8803c', '#f0c060', '#fff4c0'], 7), S = ramp(['#4c5468', '#98a4b8', '#e8f0f8'], 5); P.ell(cx, cy, 7 * k, 6.4 * k, (x, y, u, v) => P.tone(x, y, B, 0.72 - u * 0.24 - v * 0.34, 0.3)); for (const s of [-1, 1]) P.ell(cx + s * 7 * k, cy + 0.4 * k, 2.6 * k, 3.6 * k, (x, y, u, v) => P.tone(x, y, S, 0.7 - v * 0.4, 0.3)); P.ell(cx, cy + 2.6 * k, 2.6 * k, 2.4 * k, C('#ffb070')); P.ell(cx, cy + 2.4 * k, 1.3 * k, 1.2 * k, C('#ffffff')); P.rect(cx - 0.5 * k, cy - 9.4 * k, k, 3.4 * k, S[2]); P.rect(cx - 2.4 * k, cy - 11 * k, 4.8 * k, 1.8 * k, S[3]); P.rect(cx - k, cy - 0.7 * k, 2 * k, 1.4 * k, C('#f07c3c')); if (k > 1.5) eyes(P, cx, cy - 4, 7, mood, '#7c3c14', 0); else for (const s of [-1, 1]) P.rect(cx + s * 3 * k - 0.5, cy - 2 * k, 1, 2, C('#2c1828'));
+}
+function robot(P, c, mood) {
+  const S = ramp(c.skin, 7), K = ramp(c.cloth, 7), E = C(mood === 'h' ? '#8cf08c' : c.eye); for (let y = 44; y < 56; y++) for (let x = 8; x < 48; x++) P.tone(x, y, K, 0.66 - (x - 28) / 52, 0.3); P.rect(23, 38, 10, 7, S[1]); for (let y = 12; y < 40; y++) for (let x = 11; x < 45; x++) { if ((x < 13 || x > 42) && (y < 14 || y > 37)) continue; P.tone(x, y, S, 0.76 - (x - 11) / 60 - (y - 12) / 90, 0.3); } P.rect(14, 19, 28, 10, C('#1c1828')); for (const s of [19, 32]) { P.rect(s, mood === 'c' ? 24 : 21, 5, mood === 'c' ? 1 : 6, E); P.rect(s, 21, 2, 2, C('#ffffff')); } for (let i = 0; i < 6; i++) P.rect(18 + i * 4, 33, 2, 3, C('#2c3044')); P.rect(27, 4, 2, 8, S[2]); P.ell(28, 4, 3, 3, C('#ff6c5c')); P.rect(8, 21, 3, 8, S[3]); P.rect(45, 21, 3, 8, S[1]); P.ell(28, 50, 4, 4, C('#ffb870'));
+}
+function kingFace() { const [c, x] = canvas(56, 56), m = monsterCanvas({ sid: idOf('스톤몬왕'), n: 64 }); x.save(); x.translate(56, 0); x.scale(-1, 1); x.drawImage(m, 16, 2, 48, 48, -4, -2, 64, 64); x.restore(); return c; }
 function eyes(P, x, y, d, mood, col, small) {
   const K = C('#2c1828'), I = C(col), W = C('#ffffff'); for (const s of [-1, 1]) { const X = x + s * d - 1; if (mood === 'c' || mood === 'h' || small) { if (mood === 'h' || small) { P.rect(X, y - 1, 3, 1, K); P.set(X - 1, y, K); P.set(X + 3, y, K); } else P.rect(X - 1, y, 5, 1, K); } else { P.rect(X - 1, y - 3, 4, 6, K); P.rect(X, y - 1, 2, 3, I); P.rect(X - 1, y - 3, 2, 2, W); P.set(X + 2, y + 2, W); if (mood === 's') P.rect(X - 1, y - 3, 4, 1, K); } if (mood === 'a') { P.line(X - 1 + (s < 0 ? 0 : 3), y - 7, X + (s < 0 ? 4 : -2), y - 4, K); P.line(X - 1 + (s < 0 ? 0 : 3), y - 6, X + (s < 0 ? 4 : -2), y - 3, K); } else if (mood === 's') P.line(X - 1 + (s < 0 ? 0 : 3), y - 5, X + (s < 0 ? 4 : -2), y - 7, K); else P.rect(X - 1, y - (mood === 'o' ? 8 : 6), 4, 1, K); }
 }
@@ -52,6 +72,7 @@ function eyes(P, x, y, d, mood, col, small) {
 const fc = {};
 export function npcSprite(who, frame = 0) {
   const key = `${who}|${frame}`; if (fc[key]) return fc[key]; const c = CAST[who];
+  if (c.mon) { const [e] = canvas(1, 1); return (fc[key] = e); } if (c.orb === 3) { const P = new Px(22, 24); bird(P, 11, 14 + frame, 0.9, 'n'); P.outline(C('#1c1024')); return (fc[key] = P.toCanvas()); }
   if (c.orb) { const P = new Px(15, 13); P.ell(7, 6, 3.4, 3.2, C('#fff4a8')); P.ell(7, 6, 2, 2, C('#ffffff')); for (const s of [-1, 1]) P.ell(7 + s * 4.5, frame ? 3 : 6, 2.6, frame ? 2.4 : 1.4, C('#ffe08c')); P.set(6, 6, C('#8c4c1c')); P.set(9, 6, C('#8c4c1c')); return (fc[key] = P.toCanvas()); }
   const k = c.kid, w = k ? 18 : 24, h = k ? 24 : 36, P = new Px(w, h), S = ramp(c.skin, 5), H = ramp(c.hair, 5), K = ramp(c.cloth, 6), F = c.scarf && ramp(c.scarf, 4), cx = Math.floor(w / 2), b = frame, hy = (k ? 9 : 10) + b, r = k ? 5 : 4.6;
   if (c.long) P.rect(cx - 6, hy - 2, 12, k ? 8 : 15, H[1]);
@@ -62,5 +83,9 @@ export function npcSprite(who, frame = 0) {
   P.ell(cx, hy - 2, r + 0.8, r - 0.4, (x, y, u, v) => { if (y > hy - 2 && Math.abs(u) < 0.82) return; P.tone(x, y, H, 0.7 - v * 0.3 - u * 0.2, 0.3); }); if (c.beard) { P.rect(cx - 4, hy + 3, 8, 4, H[2]); P.rect(cx - 2, hy + 7, 5, 3, H[1]); } if (c.spiky) for (const [x, y] of [[-5, -6], [-2, -8], [2, -7], [5, -5]]) P.rect(cx + x, hy + y, 2, 4, H[3]); if (c.bun) P.ell(cx, hy - 7, 3, 2.6, H[4]);
   if (c.antler) for (const s of [-1, 1]) { const A = C('#c89c64'); P.line(cx + s * 3, hy - 5, cx + s * 6, hy - 9, A); P.line(cx + s * 6, hy - 9, cx + s * 9, hy - 9, A); P.set(cx + s * 9, hy - 10, C('#8cd45c')); } if (c.crown) for (const [x, y] of [[-4, 3], [-2, 5], [0, 7], [2, 5], [4, 3]]) P.rect(cx + x, hy - 4 - y, 1, y, C(x % 4 ? '#a0ecff' : '#ffffff'));
   if (c.helm) { P.ell(cx, hy - 1, 5.6, 5.4, (x, y, u, v) => { if (y > hy - 1 && Math.abs(u) < 0.7) return; P.tone(x, y, ramp(['#4c5c8c', '#b0c0dc', '#ffffff'], 5), 0.72 - u * 0.3 - v * 0.2, 0.2); }); P.rect(cx - 1, hy - 9, 3, 4, C('#4c94e0')); P.rect(cx + 2, hy - 8, 3, 3, C('#94d0ff')); P.rect(cx + 9, top + 1, 2, 17, C('#dcecff')); P.rect(cx + 7, top + 10, 5, 1, C('#c8a04c')); }
+  if (c.hood) { const Q = ramp(c.hood, 5); P.ell(cx, hy - 1, 6.2, 6.4, (x, y, u) => { if (y > hy - 3 && Math.abs(u) < 0.66) return; P.tone(x, y, Q, 0.7 - u * 0.3, 0.2); }); P.rect(cx - 7, top, 3, 12, Q[2]); P.rect(cx + 5, top, 2, 12, Q[1]); }
+  if (c.goggles) { P.rect(cx - 5, hy - 4, 11, 2, C('#5c4030')); P.rect(cx - 4, hy - 4, 3, 2, C('#7cd8e8')); P.rect(cx + 2, hy - 4, 3, 2, C('#7cd8e8')); }
+  if (c.robot) { P.rect(cx - 5, hy - 6, 11, 11, C('#a0acc0')); P.rect(cx - 5, hy - 6, 11, 2, C('#dce4ee')); P.rect(cx - 4, hy - 2, 9, 3, C('#1c1828')); P.rect(cx - 2, hy - 2, 2, 2, C('#ff5c4c')); P.rect(cx + 2, hy - 2, 2, 2, C('#ff5c4c')); P.rect(cx, hy - 9, 1, 3, C('#6c7890')); }
+  if (c.stars) { P.rect(cx - 1, hy - 8, 3, 1, C('#ffe89c')); P.rect(cx, hy - 9, 1, 3, C('#ffe89c')); P.rect(cx + 8, top - 4, 1, 22, C('#c0b8ff')); P.ell(cx + 8, top - 6, 2.4, 2.4, C('#ffe89c')); }
   if (who === 'granny') { P.rect(cx + 8, top, 1, h - top - 2, C('#a87848')); P.rect(cx + 7, top - 1, 3, 2, C('#d8a868')); } P.outline(C('#1c1024')); return (fc[key] = P.toCanvas());
 }
