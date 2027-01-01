@@ -2,6 +2,69 @@
 // 업데이트 기준: 전월 기준 구글 검색 상위권 (10대~40대 대상)
 
 export const MONTHLY_TESTS = {
+  '2027-01': {
+    label: '2027년 1월',
+    description: '2027 새해 첫 달! MBTI 새해판·트렌드 코리아·러브랭귀지로 새해 나를 알아봐요 🎊✨',
+    emoji: '🎊',
+    basis: "새해엔 MBTI와 트렌드 코리아 2027이 검색 상위권에 오르는 흐름을 참고했어요. TOP 번호는 추천 순서예요.",
+    tests: [
+      {
+        id: 'mbti',
+        title: '🔮 MBTI 성격 유형 테스트',
+        description: '2027 새해엔 나를 제대로 알자! 20문항으로 내 MBTI 유형과 올해 한 줄 처방, AI 활용 스타일까지 확인해보세요.',
+        emoji: '🔮',
+        tags: ['MBTI', '새해', '성격'],
+        path: '/mbti',
+        isAvailable: true,
+        isNew: false,
+        searchRank: 1
+      },
+      {
+        id: 'trend-2027',
+        title: '📘 트렌드 코리아 2027 유형 테스트',
+        description: '새해엔 내 유형부터! 라이프 ROI·해봄경제·안목자본·휴먼엣지 중 나는 어떤 2027 트렌드형 인간일까요?',
+        emoji: '📘',
+        tags: ['트렌드코리아2027', '새해', '자기분석'],
+        path: '/trend-2027',
+        isAvailable: true,
+        isNew: false,
+        searchRank: 2
+      },
+      {
+        id: 'love-language',
+        title: '💕 러브 랭귀지 테스트',
+        description: '새해 첫 설렘! 선물·말·시간·스킨십·봉사 중 내가 사랑을 주고받는 방식은? 2027년 새 인연에 앞서 알아보세요.',
+        emoji: '💕',
+        tags: ['연애', '러브랭귀지', '새해'],
+        path: '/love-language',
+        isAvailable: true,
+        isNew: true,
+        searchRank: 3
+      },
+      {
+        id: 'mental-age',
+        title: '🧠 심리 나이 테스트',
+        description: '2027년, 내 마음의 나이는 몇 살일까요? 10대부터 50대까지 친구들과 비교해보세요!',
+        emoji: '🧠',
+        tags: ['심리나이', '새해', '성격'],
+        path: '/mental-age',
+        isAvailable: true,
+        isNew: true,
+        searchRank: 4
+      },
+      {
+        id: 'color-test',
+        title: '🎨 색깔 심리 테스트',
+        description: '2027년 나를 대표하는 색은? 6가지 색깔로 알아보는 내 성격과 새해 에너지!',
+        emoji: '🎨',
+        tags: ['색깔심리', '새해', '성격'],
+        path: '/color-test',
+        isAvailable: true,
+        isNew: true,
+        searchRank: 5
+      }
+    ]
+  },
   '2026-12': {
     label: '2026년 12월',
     description: '올해의 마지막 테스트! 2026 트렌드 연말고사 · 20문항으로 새로워진 MBTI · 유형별 연말 모드 🎄📝',
