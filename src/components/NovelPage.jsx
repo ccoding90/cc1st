@@ -822,10 +822,6 @@ const NovelPage = () => {
   const [selectedNovelId, setSelectedNovelId] = useState(null);
   const [selectedChapterId, setSelectedChapterId] = useState(null);
 
-  useEffect(() => {
-    document.title = '웹소설 | CCGG';
-  }, []);
-
   return (
     <div className="board-page">
       {view === 'list' && (

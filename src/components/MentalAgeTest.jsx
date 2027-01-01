@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -135,24 +136,18 @@ export default function MentalAgeTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '심리 나이 테스트 - 당신의 마음의 나이는? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -167,7 +162,7 @@ export default function MentalAgeTest() {
 
         <div className="intro-section">
           <h2>심리 나이란 무엇인가요?</h2>
-          <p>심리 나이(Mental Age)는 실제 나이와 무관하게 일상적인 사고방식, 감정 반응, 행동 패턴이 몇 살에 가까운지를 나타내는 심리학적 개념입니다. 20대이지만 노련하고 안정적인 40대의 사고방식을 가진 사람이 있는가 하면, 50대임에도 10대처럼 호기심 넘치고 자유로운 마음으로 사는 사람도 있습니다.</p>
+          <p>심리 나이(Mental Age)는 실제 나이와 무관하게 일상적인 사고방식, 감정 반응, 행동 패턴이 몇 살에 가까운지를 가볍게 빗대어 본 말입니다. 20대이지만 노련하고 안정적인 40대의 사고방식을 가진 사람이 있는가 하면, 50대임에도 10대처럼 호기심 넘치고 자유로운 마음으로 사는 사람도 있습니다.</p>
           <p>심리 나이는 좋고 나쁨의 문제가 아닙니다. 각 심리 나이마다 고유한 매력과 강점이 있으며, 자신의 심리 나이를 이해하면 왜 특정 상황에서 특정한 반응을 보이는지, 어떤 환경에서 가장 편안함을 느끼는지를 파악하는 데 도움이 됩니다.</p>
         </div>
 

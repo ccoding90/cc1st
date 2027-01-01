@@ -1,45 +1,43 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { GAMES } from '../data/gameCatalog';
 import { COFFEE_GAMES } from './coffee/games';
+import { GameCard } from './GameGuide';
 
-const GameHub = () => {
-  return (
-    <div style={{ padding: '40px 20px', textAlign: 'center', background: '#f5f5f5', minHeight: '80vh' }}>
-      <h1 style={{ fontSize: '28px', fontWeight: 800, marginBottom: '30px' }}>게임 센터</h1>
-      <div style={{ display: 'grid', gap: '20px', maxWidth: '400px', margin: '0 auto' }}>
-        <Link to="/stone-monster" style={{ ...gameButtonStyle, background: '#2a1e2e', color: '#ffd166' }}>
-          🦖 스톤몬스터 <span style={{ fontSize: 12, color: '#ff8a8a' }}>포식 진화 RPG</span>
-        </Link>
-        <Link to="/stone-monster-2" style={{ ...gameButtonStyle, background: '#1f5a50', color: '#ffe8b0' }}>
-          🦕 스톤몬스터2 <span style={{ fontSize: 12, color: '#8af0d0' }}>NEW · 6탄 + 배틀로얄</span>
-        </Link>
-        <Link to="/year-end-quiz-2026" style={gameButtonStyle}>
-          📝 2026 트렌드 연말고사 <span style={{ fontSize: 12, color: '#c0392b' }}>NEW · 10문제 퀴즈</span>
-        </Link>
-        <Link to="/goalkeeper-game" style={gameButtonStyle}>
-          🧤 월드컵 골키퍼 챌린지
-        </Link>
-        <Link to="/three-jo-game" style={gameButtonStyle}>
-          🏹 쓰리조 (Three Jo) 챌린지
-        </Link>
-        <Link to="/coffee-bet" style={gameButtonStyle}>
-          ☕ 점심 커피내기 랜덤 게임 {Object.keys(COFFEE_GAMES).length}종
-        </Link>
-      </div>
+const GameHub = () => (
+  <div className="animate-in">
+    <header className="page-head">
+      <h1>게임 센터</h1>
+      <p>설치도 로그인도 없이, 누르면 바로 시작하는 게임</p>
+    </header>
+    <p className="page-intro">혼자 오래 즐기는 도트 게임부터 점심시간에 여럿이 30초 만에 끝내는 내기 게임까지 모두 CCGG가 만들었어요. 게임 화면에는 광고를 넣지 않아요.</p>
+    <div className="game-grid">
+      {GAMES.map((g) => <GameCard key={g.path} game={g} as="h2" />)}
     </div>
-  );
-};
 
-const gameButtonStyle = {
-  display: 'block',
-  padding: '20px',
-  fontSize: '18px',
-  fontWeight: 700,
-  textDecoration: 'none',
-  background: '#fff',
-  borderRadius: '12px',
-  color: '#333',
-  boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-};
+    <section className="home-section">
+      <h2 className="section-title">커피내기 {Object.keys(COFFEE_GAMES).length}종 바로 가기</h2>
+      <div className="mini-grid">
+        {Object.entries(COFFEE_GAMES).map(([id, g]) => {
+          const body = (
+            <>
+              <span className="mini-card-emoji" aria-hidden="true">{g.emoji}</span>
+              <span><strong>{g.title}</strong><small>{g.desc}</small></span>
+            </>
+          );
+          // href가 있는 게임은 단독 정적 페이지라 전체 페이지로 이동한다
+          return g.href
+            ? <a key={id} href={g.href} className="mini-card">{body}</a>
+            : <Link key={id} to={g.route || `/coffee-bet/${id}`} className="mini-card">{body}</Link>;
+        })}
+      </div>
+    </section>
+
+    <section className="home-section">
+      <h2 className="section-title">공략과 뒷이야기</h2>
+      <p className="section-lead">조작이 헷갈리거나 확률이 궁금하다면 <Link to="/guide">게임·테스트 가이드</Link>를 읽어 보세요. 퀴즈를 좋아한다면 <Link to="/year-end-quiz-2026">2026 트렌드 연말고사</Link>도 있어요.</p>
+    </section>
+  </div>
+);
 
 export default GameHub;

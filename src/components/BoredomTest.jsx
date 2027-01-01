@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
 
@@ -87,9 +87,9 @@ const QUESTIONS = [
   },
   {
     id: 10,
-    text: "이번 가을, 나의 솔직한 마음은? 🍂",
+    text: "요즘 계절을 보내는 나의 솔직한 마음은? 🍂",
     options: [
-      { text: "🍁 단풍 구경, 가을 축제… 하고 싶은 게 가득!", score: 0 },
+      { text: "🎡 나들이, 축제, 전시… 하고 싶은 게 가득!", score: 0 },
       { text: "🍂 날씨는 좋은데 딱히 설레진 않음", score: 1 },
       { text: "🪫 계절이 바뀐 것도 잘 못 느끼겠음", score: 2 }
     ]
@@ -101,41 +101,41 @@ const MAX_SCORE = QUESTIONS.length * 2;
 const LEVELS = [
   {
     max: 5,
-    title: "생기 충만 가을 다람쥐",
+    title: "생기 충만 다람쥐",
     emoji: "🐿️",
     color: "#27ae60",
     keyword: "권태 지수 LOW · 호기심 만땅 · 일상 탐험가",
-    description: "당신은 권태라는 단어와 거리가 먼 '생기 충만 가을 다람쥐'예요! 일상 속에서 재미를 찾아내는 능력이 뛰어나고, 새로운 걸 마주하면 피하기보다 먼저 손을 내밀죠. 넘쳐나는 콘텐츠 속에서도 '내가 진짜 좋아하는 것'을 분명히 알고 있어서 지루할 틈이 없어요.",
+    description: "당신은 권태라는 단어와 거리가 먼 '생기 충만 다람쥐'예요! 일상 속에서 재미를 찾아내는 능력이 뛰어나고, 새로운 걸 마주하면 피하기보다 먼저 손을 내밀죠. 넘쳐나는 콘텐츠 속에서도 '내가 진짜 좋아하는 것'을 분명히 알고 있어서 지루할 틈이 없어요.",
     strengths: ["높은 호기심", "일상 속 재미 발견", "적극적인 실행력"],
-    tip: "지금의 생기를 오래 유지하려면 '쉼'도 일정에 넣어주세요. 하고 싶은 게 많은 사람일수록 갑자기 방전되기 쉬워요. 가을 다람쥐도 도토리를 모은 뒤엔 꼭 쉬어 간답니다."
+    tip: "지금의 생기를 오래 유지하려면 '쉼'도 일정에 넣어주세요. 하고 싶은 게 많은 사람일수록 갑자기 방전되기 쉬워요. 다람쥐도 도토리를 모은 뒤엔 꼭 쉬어 간답니다."
   },
   {
     max: 10,
-    title: "살짝 권태 가을 고양이",
+    title: "살짝 권태 고양이",
     emoji: "🐈",
     color: "#f39c12",
     keyword: "권태 지수 MID · 루틴 안정형 · 설렘 충전 필요",
-    description: "당신은 일상은 무난하게 굴러가지만 설렘이 조금 부족한 '살짝 권태 가을 고양이'예요. 크게 불만은 없지만, 비슷한 하루가 반복되면서 '뭔가 재밌는 일 없나?' 하는 마음이 슬며시 올라오는 단계죠. 이 정도 권태는 누구나 겪는 자연스러운 신호예요.",
+    description: "당신은 일상은 무난하게 굴러가지만 설렘이 조금 부족한 '살짝 권태 고양이'예요. 크게 불만은 없지만, 비슷한 하루가 반복되면서 '뭔가 재밌는 일 없나?' 하는 마음이 슬며시 올라오는 단계죠. 이 정도 권태는 누구나 겪는 자연스러운 신호예요.",
     strengths: ["안정적인 생활 리듬", "현실 감각", "회복 가능성 높음"],
     tip: "작은 '처음'을 하나 만들어보세요. 안 가본 동네 카페, 한 번도 안 들어본 장르의 음악, 퇴근길 한 정거장 일찍 내려 걷기처럼 아주 사소한 새로움이 권태를 깨는 데 생각보다 큰 힘이 있어요."
   },
   {
     max: 15,
-    title: "권태 경보 가을 나무늘보",
+    title: "권태 경보 나무늘보",
     emoji: "🦥",
     color: "#e67e22",
     keyword: "권태 지수 HIGH · 무료함 누적 · 자극 피로",
-    description: "당신은 볼 것도 할 것도 많은데 이상하게 다 시큰둥한 '권태 경보 가을 나무늘보'예요. 트렌드 코리아 2027이 짚은 '권태사회', 즉 자극이 넘쳐나는데도 무료함을 느끼는 '과잉형 권태'에 가까운 상태예요. 콘텐츠를 계속 소비하지만 정작 마음은 채워지지 않는 느낌, 익숙하지 않나요?",
+    description: "당신은 볼 것도 할 것도 많은데 이상하게 다 시큰둥한 '권태 경보 나무늘보'예요. 트렌드 코리아 2027이 짚은 '권태사회', 즉 자극이 넘쳐나는데도 무료함을 느끼는 '과잉형 권태'에 가까운 상태예요. 콘텐츠를 계속 소비하지만 정작 마음은 채워지지 않는 느낌, 익숙하지 않나요?",
     strengths: ["자기 상태를 돌아보는 힘", "변화가 필요하다는 인식", "작은 계기로 반등 가능"],
     tip: "자극을 더하기보다 '빼기'부터 해보세요. 하루 30분만 휴대폰을 다른 방에 두고 산책하거나 손으로 무언가를 만들어보는 거예요. 자극이 줄어들어야 작은 재미가 다시 느껴지기 시작해요."
   },
   {
     max: MAX_SCORE,
-    title: "권태사회 대표 가을 곰",
+    title: "권태사회 대표 곰",
     emoji: "🐻",
     color: "#c0392b",
     keyword: "권태 지수 MAX · 의욕 방전 · 리셋 필요",
-    description: "당신은 지금 의욕 배터리가 거의 바닥난 '권태사회 대표 가을 곰'이에요. 무엇을 봐도 무엇을 해도 별 감흥이 없고, 하루가 자동 모드로 흘러가는 느낌일 수 있어요. 그만큼 그동안 많이 달려왔다는 뜻이기도 해요. 지금은 나를 탓하기보다 잠시 겨울잠 준비하듯 충분히 쉬어갈 때예요.",
+    description: "당신은 지금 의욕 배터리가 거의 바닥난 '권태사회 대표 곰'이에요. 무엇을 봐도 무엇을 해도 별 감흥이 없고, 하루가 자동 모드로 흘러가는 느낌일 수 있어요. 그만큼 그동안 많이 달려왔다는 뜻이기도 해요. 지금은 나를 탓하기보다 잠시 겨울잠 준비하듯 충분히 쉬어갈 때예요.",
     strengths: ["솔직한 자기 인식", "리셋 타이밍 포착", "회복 후 큰 반등 가능성"],
     tip: "충분한 수면과 햇빛 아래 짧은 산책처럼 몸부터 돌보는 것이 첫걸음이에요. 무기력한 상태가 2주 이상 계속되고 일상생활이 힘들 정도라면, 단순한 권태가 아닐 수 있으니 가까운 사람이나 전문가와 이야기를 나눠보세요."
   }
@@ -147,10 +147,6 @@ export default function BoredomTest() {
   const [total, setTotal] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    document.title = '가을 권태 지수 테스트 - 나의 권태 레벨은? | CCGG';
-  }, []);
 
   const handleAnswer = (score) => {
     const newTotal = total + score;
@@ -176,13 +172,13 @@ export default function BoredomTest() {
   if (!started) {
     return (
       <div className="test-intro animate-in">
-        <h1 className="intro-title">🍂 가을 권태 지수 테스트</h1>
+        <h1 className="intro-title">🍂 권태 지수 테스트</h1>
         <p className="intro-subtitle">볼 건 많은데 왜 이렇게 다 지루할까? 나의 권태 레벨 진단</p>
 
         <div className="intro-section">
           <h2>권태사회란?</h2>
           <p>『트렌드 코리아 2027』이 첫 번째로 꼽은 키워드는 '권태사회'예요. 자극적인 콘텐츠가 넘쳐나는데도 오히려 무료함을 느끼는 현상으로, 무언가가 부족해서 지루했던 '결핍형 권태'에서 너무 많아서 지루한 '과잉형 권태'로 바뀌었다는 진단이에요.</p>
-          <p>숏폼을 몇 시간씩 넘겨도 기억에 남는 게 없고, 고르기만 하다 아무것도 안 보고 끄는 경험, 한 번쯤 있으시죠? 선선해진 가을, 나의 권태 지수는 몇 점일지 확인해보세요.</p>
+          <p>숏폼을 몇 시간씩 넘겨도 기억에 남는 게 없고, 고르기만 하다 아무것도 안 보고 끄는 경험, 한 번쯤 있으시죠? 지금 나의 권태 지수는 몇 점일지 확인해보세요.</p>
         </div>
 
         <div className="intro-section">
@@ -209,7 +205,7 @@ export default function BoredomTest() {
 
   return (
     <div className="test-wrapper animate-in">
-      <h2 className="test-title">🍂 가을 권태 지수 테스트</h2>
+      <h2 className="test-title">🍂 권태 지수 테스트</h2>
       <p className="test-subtitle">나의 권태 레벨은? · 트렌드 코리아 2027 '권태사회' 특집</p>
 
       {!showResult ? (
@@ -234,7 +230,7 @@ export default function BoredomTest() {
       ) : (
         <div className="result-card">
           <div className="result-emoji-big">{result.emoji}</div>
-          <h3 className="result-header">나의 가을 권태 지수는 <strong style={{ color: result.color }}>{total}점</strong> / {MAX_SCORE}점</h3>
+          <h3 className="result-header">나의 권태 지수는 <strong style={{ color: result.color }}>{total}점</strong> / {MAX_SCORE}점</h3>
           <div className="progress-bar" style={{ margin: '8px 0 16px' }}>
             <div style={{ width: `${boredomPercent}%`, background: result.color }} />
           </div>
@@ -256,7 +252,7 @@ export default function BoredomTest() {
             <p>{result.tip}</p>
           </div>
           <div className="btn-group">
-            <ShareButtons shareText={`나의 가을 권태 지수는 ${total}점! ${result.emoji} ${result.title} - CCGG 가을 권태 지수 테스트`} shareUrl={window.location.href} testTitle="가을 권태 지수 테스트 결과" />
+            <ShareButtons shareText={`나의 권태 지수는 ${total}점! ${result.emoji} ${result.title} - CCGG 권태 지수 테스트`} shareUrl={window.location.href} testTitle="권태 지수 테스트 결과" />
             <button className="retry-btn" onClick={handleRetry}>다시 하기 🔄</button>
           </div>
         </div>

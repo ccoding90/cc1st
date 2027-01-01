@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="세 갈래 길 앞에 선 사람. 길마다 다른 그림의 표지판이 있다">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f1ff"/><stop offset="1" stop-color="#fff4dc"/></linearGradient></defs>
+  <rect width="800" height="420" fill="url(#b)"/>
+  <circle cx="700" cy="70" r="110" fill="#fff" opacity=".45"/><circle cx="80" cy="370" r="130" fill="#fff" opacity=".4"/>
+  <rect y="330" width="800" height="90" fill="#9fd0a5"/>
+  <path d="M400 420q0-60-130-104T70 236M400 420q0-90 0-190M400 420q0-60 130-104t200-80" fill="none" stroke="#fff3d6" stroke-width="38" stroke-linecap="round"/>
+  <g transform="translate(92 150)"><rect x="-5" y="40" width="10" height="52" fill="#8a6a4f"/><rect x="-62" y="-52" width="124" height="98" rx="18" fill="#ff8a7a"/><path d="M-20 14l8-26 26-26 18 18-26 26z" fill="#fff"/></g>
+  <g transform="translate(400 140)"><rect x="-5" y="40" width="10" height="52" fill="#8a6a4f"/><rect x="-62" y="-52" width="124" height="98" rx="18" fill="#5b9fe8"/><path d="M-22 20v-20M-4 20v-36M14 20v-12M30 20v-44" stroke="#fff" stroke-width="11" stroke-linecap="round"/></g>
+  <g transform="translate(706 150)"><rect x="-5" y="40" width="10" height="52" fill="#8a6a4f"/><rect x="-62" y="-52" width="124" height="98" rx="18" fill="#f5b83d"/><path d="M0 24C-44-4-22-34 0-14 22-34 44-4 0 24z" fill="#fff"/></g>
+  <g transform="translate(400 352)"><circle r="20" cy="-34" fill="#f6cfae"/><path d="M-26 34q0-50 26-50t26 50z" fill="#56607d"/><path d="M-21-38a21 21 0 0 1 42 0z" fill="#40302f"/></g>
+</svg>

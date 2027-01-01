@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -137,24 +138,18 @@ export default function Trend2027Test() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '트렌드 코리아 2027 유형 테스트 - 나는 어떤 2027 트렌드형 인간? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -205,7 +200,7 @@ export default function Trend2027Test() {
   return (
     <div className="test-wrapper animate-in">
       <h2 className="test-title">📘 트렌드 코리아 2027 유형 테스트</h2>
-      <p className="test-subtitle">나는 어떤 2027 트렌드형 인간? · 10월 신규 테스트</p>
+      <p className="test-subtitle">나는 어떤 2027 트렌드형 인간?</p>
 
       {!showResult ? (
         <div className="test-card">

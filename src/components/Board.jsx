@@ -518,10 +518,6 @@ const Board = () => {
   const [view, setView]               = useState('list');
   const [selectedPostId, setSelectedPostId] = useState(null);
 
-  useEffect(() => {
-    document.title = '커뮤니티 게시판 | CCGG';
-  }, []);
-
   return (
     <div className="board-page">
       {view === 'list' && (

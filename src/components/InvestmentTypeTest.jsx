@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -135,24 +136,18 @@ export default function InvestmentTypeTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '주식 투자 유형 테스트 - 나의 투자 성향은? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -170,7 +165,7 @@ export default function InvestmentTypeTest() {
     return (
       <div className="test-intro animate-in">
         <h1 className="intro-title">📈 주식 투자 유형 테스트</h1>
-        <p className="intro-subtitle">나의 투자 성향은? 10문항으로 알아보는 2026 주식 투자 스타일</p>
+        <p className="intro-subtitle">나의 투자 성향은? 10문항으로 알아보는 주식 투자 스타일</p>
 
         <div className="intro-section">
           <h2>투자 성향 파악이 중요한 이유</h2>
@@ -203,7 +198,7 @@ export default function InvestmentTypeTest() {
   return (
     <div className="test-wrapper animate-in">
       <h2 className="test-title">📈 주식 투자 유형 테스트</h2>
-      <p className="test-subtitle">나의 투자 성향을 알아보세요 · 2026 주식 트렌드 반영</p>
+      <p className="test-subtitle">나의 투자 성향을 알아보세요</p>
 
       {!showResult ? (
         <div className="test-card">
@@ -242,7 +237,7 @@ export default function InvestmentTypeTest() {
             </div>
           </div>
           <div className="result-tip-box">
-            <strong>💡 2026 투자 전략 팁</strong>
+            <strong>💡 이 유형이 기억하면 좋은 것</strong>
             <p>{result.tip}</p>
           </div>
           <div className="btn-group">

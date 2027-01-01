@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="거울 앞에 선 사람. 거울 속 모습은 옷 색이 다르다">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0e6ff"/><stop offset="1" stop-color="#ffe9e2"/></linearGradient></defs>
+  <rect width="800" height="420" fill="url(#b)"/>
+  <circle cx="700" cy="70" r="110" fill="#fff" opacity=".45"/><circle cx="80" cy="370" r="130" fill="#fff" opacity=".4"/>
+  <rect y="352" width="800" height="68" fill="#cbb8e8"/>
+  <ellipse cx="530" cy="196" rx="128" ry="160" fill="#8d79b8"/><ellipse cx="530" cy="196" rx="112" ry="144" fill="#eaf6ff"/>
+  <clipPath id="m"><ellipse cx="530" cy="196" rx="112" ry="144"/></clipPath>
+  <g clip-path="url(#m)">
+  <g transform="translate(530 216) scale(-1 1)"><path d="M-78 130q0-106 78-106t78 106z" fill="#7db8f0"/><circle cy="-20" r="46" fill="#f6cfae"/><path d="M-47-24a47 47 0 0 1 94 0q-26-6-43-22-19 19-51 22z" fill="#40302f"/><circle cx="-13" cy="-15" r="4.5" fill="#3a2b2b"/><circle cx="17" cy="-15" r="4.5" fill="#3a2b2b"/><path d="M-8 2q10 9 21 0" fill="none" stroke="#a24b3f" stroke-width="4" stroke-linecap="round"/></g>
+  </g>
+  <g transform="translate(250 222) scale(1 1)"><path d="M-78 130q0-106 78-106t78 106z" fill="#ff8a7a"/><circle cy="-20" r="46" fill="#f6cfae"/><path d="M-47-24a47 47 0 0 1 94 0q-26-6-43-22-19 19-51 22z" fill="#40302f"/><circle cx="-13" cy="-15" r="4.5" fill="#3a2b2b"/><circle cx="17" cy="-15" r="4.5" fill="#3a2b2b"/><path d="M-8 2q10 9 21 0" fill="none" stroke="#a24b3f" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="M462 92l34-34" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+  <text x="356" y="150" font-family="sans-serif" font-size="64" font-weight="700" fill="#8d79b8">?</text>
+</svg>

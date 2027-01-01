@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -137,24 +138,18 @@ export default function HalloweenTypeTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '할로윈 캐릭터 유형 테스트 - 나는 어떤 K-오컬트 캐릭터? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -172,11 +167,11 @@ export default function HalloweenTypeTest() {
     return (
       <div className="test-intro animate-in">
         <h1 className="intro-title">🎃 할로윈 캐릭터 유형 테스트</h1>
-        <p className="intro-subtitle">올해 할로윈, 나와 닮은 K-오컬트 캐릭터는? 성격으로 찾는 나만의 코스튬</p>
+        <p className="intro-subtitle">나와 닮은 K-오컬트 캐릭터는? 성격으로 찾는 나만의 코스튬</p>
 
         <div className="intro-section">
-          <h2>올해 할로윈은 K-오컬트!</h2>
-          <p>2026년 할로윈은 10월 31일 토요일이에요. 최근 몇 년 사이 전 세계 할로윈 코스튬 검색 순위에서 K-팝 데몬 헌터 스타일이 상위권을 휩쓸 만큼, 한국적인 요괴와 헌터 콘셉트가 가장 핫한 코스튬이 됐어요.</p>
+          <h2>한국 이야기 속 캐릭터로 놀아 봐요</h2>
+          <p>할로윈은 해마다 10월 31일이에요. 구미호와 저승사자, 도깨비처럼 옛이야기에 나오는 캐릭터는 할로윈 분장으로도, 친구들과 별명을 짓는 놀이로도 잘 어울려요.</p>
           <p>이 테스트는 파티와 일상 속 나의 행동 패턴으로 구미호, 저승사자, 도깨비, 데몬 헌터 중 나와 가장 닮은 캐릭터를 찾아주고, 성격에 어울리는 코스튬 아이디어까지 추천해드려요.</p>
         </div>
 
@@ -205,7 +200,7 @@ export default function HalloweenTypeTest() {
   return (
     <div className="test-wrapper animate-in">
       <h2 className="test-title">🎃 할로윈 캐릭터 유형 테스트</h2>
-      <p className="test-subtitle">나와 닮은 K-오컬트 캐릭터는? · 10월 할로윈 특집</p>
+      <p className="test-subtitle">나와 닮은 K-오컬트 캐릭터는?</p>
 
       {!showResult ? (
         <div className="test-card">

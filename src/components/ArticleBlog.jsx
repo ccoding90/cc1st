@@ -3,25 +3,38 @@ import { Link, useParams } from 'react-router-dom';
 import AdSlot from './AdSlot';
 import NotFound from './NotFound';
 import { articleParagraphs } from '../data/articleHtml';
+import { articleByPath, articlesIn } from '../data/articleIndex';
+import { TEST_BY_PATH } from '../data/testCatalog';
+import { GAME_BY_PATH } from '../data/gameCatalog';
 
-// 블로그(/blog)와 인사이트(/insight)가 같이 쓰는 글 목록 · 글 본문 화면
+// 블로그(/blog) · 인사이트(/insight) · 가이드(/guide)가 같이 쓰는 글 목록 · 글 본문 화면
 // 글마다 주소(/insight/<id>)가 있어서 공유와 검색 노출이 된다
 
-const linkReset = { textDecoration: 'none', color: 'inherit', display: 'block' };
-
-const formatDate = (dateStr) => {
+export const formatDate = (dateStr) => {
   const [y, m, d] = dateStr.split('-');
   return `${y}년 ${parseInt(m)}월 ${parseInt(d)}일`;
 };
 
 const Html = ({ parts }) => (
-  <div
-    style={{ fontSize: '1rem', lineHeight: '1.95', color: '#333' }}
-    dangerouslySetInnerHTML={{ __html: parts.join('') }}
-  />
+  <div className="article-body" dangerouslySetInnerHTML={{ __html: parts.join('') }} />
 );
 
-export function ArticleDetail({ posts, basePath }) {
+// 글 카드 한 장 (홈 · 목록 · 관련 글 공용)
+export function ArticleCard({ post, as: Title = 'h3' }) {
+  return (
+    <Link to={post.path} className="post-card">
+      <img src={post.img} alt="" loading="lazy" width="800" height="420" />
+      <span className="post-card-body">
+        <span className="post-card-cat">{post.category}</span>
+        <Title className="post-card-title">{post.title}</Title>
+        <span className="post-card-sum">{post.summary}</span>
+        <span className="post-card-date">{formatDate(post.date)} · {post.minutes}분</span>
+      </span>
+    </Link>
+  );
+}
+
+export function ArticleDetail({ posts, basePath, listLabel }) {
   const { postId } = useParams();
   const post = posts.find(p => String(p.id) === postId);
 
@@ -29,118 +42,65 @@ export function ArticleDetail({ posts, basePath }) {
 
   if (!post) return <NotFound />;
 
-  const related = posts.filter(p => p.id !== post.id).slice(0, 3);
+  // 태그가 겹치는 글을 먼저, 모자라면 최신 글로 채운다
+  const shared = (p) => p.tags.filter((t) => post.tags.includes(t)).length;
+  const related = articlesIn(basePath).filter(p => p.id !== post.id).map((p, i) => [p, shared(p) * 100 - i]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p]) => p);
   const parts = articleParagraphs(post);
   const half = Math.ceil(parts.length / 2);
+  const target = post.cta && (TEST_BY_PATH[post.cta] || GAME_BY_PATH[post.cta]);
 
   return (
     <div className="blog-detail animate-in" key={post.id}>
-      <Link to={basePath} className="btn-secondary" style={{ display: 'inline-block', textDecoration: 'none', marginBottom: '20px', fontSize: '0.85rem' }}>
-        ← 목록으로
-      </Link>
+      <nav className="crumbs" aria-label="현재 위치">
+        <Link to="/">홈</Link> › <Link to={basePath}>{listLabel}</Link>
+      </nav>
 
-      <article className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <img
-          src={post.img}
-          alt={post.title}
-          style={{ width: '100%', height: '280px', objectFit: 'cover' }}
-        />
-        <div style={{ padding: '24px 24px 0' }}>
-          <span style={{
-            background: '#f0f4ff',
-            color: 'var(--accent-color)',
-            fontSize: '0.78rem',
-            fontWeight: 700,
-            padding: '4px 10px',
-            borderRadius: '20px',
-            display: 'inline-block',
-            marginBottom: '12px',
-          }}>
-            {post.category}
-          </span>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 900, marginBottom: '14px', lineHeight: 1.35, color: 'var(--text-main)' }}>
-            {post.title}
-          </h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', paddingBottom: '16px', borderBottom: '1px solid #eee', marginBottom: '20px' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>📅 {formatDate(post.date)}</span>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>⏱ 읽는 시간 {post.readTime}</span>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              {post.tags.map(tag => (
-                <span key={tag} style={{ fontSize: '0.72rem', background: '#f5f5f5', color: '#666', padding: '2px 8px', borderRadius: '10px' }}>#{tag}</span>
-              ))}
-            </div>
-          </div>
+      <article className="article">
+        <img className="article-hero" src={post.img} alt="" width="800" height="420" />
+        <div className="article-head">
+          <span className="post-card-cat">{post.category}</span>
+          <h1>{post.title}</h1>
+          <p className="article-lead">{post.summary}</p>
+          <p className="article-meta">
+            {formatDate(post.date)}{post.updated && post.updated !== post.date ? ` · ${formatDate(post.updated)} 고침` : ''} · 읽는 시간 {articleByPath(`${basePath}/${post.id}`)?.minutes}분 · <Link to="/about#how">CCGG</Link>
+          </p>
         </div>
-
-        <div style={{ padding: '0 24px 24px' }}>
+        <div className="article-main">
           <Html parts={parts.slice(0, half)} />
           <AdSlot place="article" />
           <Html parts={parts.slice(half)} />
+          {target && (
+            <Link to={post.cta} className="article-cta">
+              <span aria-hidden="true">{target.emoji}</span>
+              <span><strong>{target.title}</strong><small>{target.short}</small></span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </div>
       </article>
 
       <AdSlot place="article" />
 
-      <div style={{ marginTop: '36px' }}>
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '16px', color: 'var(--text-main)' }}>관련 아티클</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '14px' }}>
-          {related.map(p => (
-            <Link key={p.id} to={`${basePath}/${p.id}`} className="card" style={{ ...linkReset, padding: 0, overflow: 'hidden' }}>
-              <img src={p.img} alt={p.title} style={{ width: '100%', height: '120px', objectFit: 'cover' }} />
-              <div style={{ padding: '12px' }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--accent-color)', fontWeight: 700 }}>{p.category}</span>
-                <p style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px', lineHeight: 1.4 }}>{p.title}</p>
-              </div>
-            </Link>
-          ))}
+      <section className="home-section">
+        <h2 className="section-title">이어서 읽기</h2>
+        <div className="post-grid">
+          {related.map(p => <ArticleCard key={p.id} post={p} />)}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
 
-export function ArticleList({ posts, basePath, heading, lead }) {
-  const [featured, ...rest] = posts;
-
+export function ArticleList({ basePath, heading, lead, intro }) {
   return (
     <div className="blog-list animate-in">
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 900, marginBottom: '4px', textAlign: 'center' }}>
-        {heading}
-      </h1>
-      <p style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '28px' }}>
-        {lead}
-      </p>
-
-      {/* 대표 글 */}
-      <Link to={`${basePath}/${featured.id}`} className="card" style={{ ...linkReset, padding: 0, overflow: 'hidden', marginBottom: '20px' }}>
-        <img src={featured.img} alt={featured.title} style={{ width: '100%', height: '220px', objectFit: 'cover' }} />
-        <div style={{ padding: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <span style={{ background: '#f0f4ff', color: 'var(--accent-color)', fontSize: '0.75rem', fontWeight: 700, padding: '3px 9px', borderRadius: '20px' }}>{featured.category}</span>
-            <span style={{ fontSize: '0.75rem', color: '#aaa' }}>{featured.readTime} 읽기</span>
-          </div>
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--text-main)', marginBottom: '8px', lineHeight: 1.35 }}>{featured.title}</h2>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>{featured.summary}</p>
-          <p style={{ fontSize: '0.78rem', color: '#bbb', marginTop: '10px' }}>{formatDate(featured.date)}</p>
-        </div>
-      </Link>
-
-      {/* 나머지 글 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '16px' }}>
-        {rest.map(post => (
-          <Link key={post.id} to={`${basePath}/${post.id}`} className="card" style={{ ...linkReset, padding: 0, overflow: 'hidden' }}>
-            <img src={post.img} alt={post.title} style={{ width: '100%', height: '160px', objectFit: 'cover' }} />
-            <div style={{ padding: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <span style={{ background: '#f0f4ff', color: 'var(--accent-color)', fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '20px' }}>{post.category}</span>
-                <span style={{ fontSize: '0.72rem', color: '#aaa' }}>{post.readTime}</span>
-              </div>
-              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '6px', lineHeight: 1.4 }}>{post.title}</h3>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5, margin: '0 0 8px' }}>{post.summary}</p>
-              <p style={{ fontSize: '0.75rem', color: '#ccc', margin: 0 }}>{formatDate(post.date)}</p>
-            </div>
-          </Link>
-        ))}
+      <header className="page-head">
+        <h1>{heading}</h1>
+        <p>{lead}</p>
+      </header>
+      {intro && <p className="page-intro">{intro}</p>}
+      <div className="post-grid">
+        {articlesIn(basePath).map(post => <ArticleCard key={post.id} post={post} as="h2" />)}
       </div>
     </div>
   );

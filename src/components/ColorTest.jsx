@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -149,24 +150,18 @@ export default function ColorTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '색깔 심리 테스트 - 내 성격을 색깔로? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -180,7 +175,7 @@ export default function ColorTest() {
         <div className="intro-section">
           <h2>색깔 심리학이란?</h2>
           <p>색채 심리학(Color Psychology)은 색깔이 인간의 감정, 행동, 성격에 미치는 영향을 연구하는 심리학의 한 분야입니다. 각 색깔은 고유한 심리적 연상과 감정적 반응을 유발하며, 이를 통해 개인의 성격 유형을 상징적으로 표현할 수 있습니다.</p>
-          <p>이 테스트는 당신의 대인관계 방식, 에너지 레벨, 의사결정 스타일, 감정 표현 방식 등을 분석해 6가지 성격 색깔 중 하나를 도출합니다. 색깔은 단순한 취향이 아닌, 당신의 핵심 성격 강점과 특징을 시각적으로 표현한 상징입니다.</p>
+          <p>이 테스트는 당신의 대인관계 방식, 에너지 레벨, 의사결정 스타일, 감정 표현 방식 등을 분석해 6가지 성격 색깔 중 하나를 도출합니다. 색깔은 성격을 쉽게 떠올리게 해 주는 비유로 읽어 주세요.</p>
         </div>
 
         <div className="intro-section">

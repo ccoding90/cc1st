@@ -478,7 +478,7 @@ export default function GoalkeeperGame() {
           🧤 월드컵 골키퍼 챌린지
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', margin: '4px 0 0' }}>
-          슈팅 방향을 읽고 막아라! 2026 FIFA 월드컵 특집
+          슈팅 방향을 읽고 막아라!
         </p>
       </div>
 

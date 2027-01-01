@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -77,7 +78,7 @@ const QUESTIONS = [
   },
   {
     id: 10,
-    text: "2026 소비 트렌드 '필코노미' - 기분이 돈이 되는 시대, 나의 소비 모토는? 💭",
+    text: "기분이 돈이 되는 시대, 나의 소비 모토는? 💭",
     options: [
       { text: "😎 '지금 이 기분을 돈 주고 산다' - 현재 감정이 우선", type: "MOOD" },
       { text: "🌟 '경험이 쌓여야 진짜 삶' - 추억에 투자한다", type: "EXPERIENCE" }
@@ -91,7 +92,7 @@ const RESULTS = {
     emoji: "🌊",
     color: "#e74c3c",
     keyword: "감정 주도 소비 · 즉흥적 · 현재 충실",
-    description: "당신은 2026 필코노미 트렌드의 대표 주자! 기분이 곧 지갑을 열고, 지갑이 닫힐 때 기분이 풀리는 '감정 주도 소비형'이에요. 힘든 날 쇼핑앱을 켜는 건 당신만의 감정 처리 방식이에요. 이 소비 패턴은 일시적 스트레스 해소에 효과적이지만, '감정 지출 일기'를 써보면 감정과 소비 패턴을 더 잘 이해할 수 있어요. 필코노미 시대, 당신의 감정을 존중하되 지갑도 존중해보세요!",
+    description: "당신은 필코노미의 대표 주자! 기분이 곧 지갑을 열고, 지갑이 닫힐 때 기분이 풀리는 '감정 주도 소비형'이에요. 힘든 날 쇼핑앱을 켜는 건 당신만의 감정 처리 방식이에요. 이 소비 패턴은 일시적 스트레스 해소에 효과적이지만, '감정 지출 일기'를 써보면 감정과 소비 패턴을 더 잘 이해할 수 있어요. 필코노미 시대, 당신의 감정을 존중하되 지갑도 존중해보세요!",
     strengths: ["현재 충실", "감정 표현력", "트렌드 민감도"],
     tip: "충동구매를 완전히 막는 것보다 '24시간 장바구니 법칙'을 써보세요! 장바구니에 담고 하루 후에도 사고 싶다면 구매하는 거예요. 감정이 사그라든 후에도 원하는 물건이라면 진짜 필요한 거니까요.",
     shareText: "나의 소비 유형은 🌊 기분파 즉흥형! 감정이 지갑을 여는 필코노미 대표주자"
@@ -123,8 +124,8 @@ const RESULTS = {
     keyword: "추억 투자 · 경험 우선 · 풍요로운 삶",
     description: "당신은 물건보다 경험에 투자하는 경험 수집가예요! 콘서트, 팝업스토어, 여행, 맛집 — 이 모든 것이 당신의 '경험 포트폴리오'를 쌓죠. 2026 픽셀라이프 트렌드 — 짧고 강렬한 순간에 몰입하는 소비 방식이 딱 당신이에요. 경험은 시간이 지나도 기억으로 남고, 심리 연구에서도 경험 소비가 물질 소비보다 장기적 행복에 더 효과적이라고 해요!",
     strengths: ["삶의 풍요로움", "추억 자산 형성", "새로운 도전"],
-    tip: "경험 수집의 꿀팁은 '미리 예약'이에요! 2026 인기 팝업스토어·콘서트는 몇 시간 만에 마감되는 경우가 많아요. 알림 설정과 얼리버드 예약으로 원하는 경험을 놓치지 마세요.",
-    shareText: "나의 소비 유형은 ✈️ 경험 수집형! 물건보다 추억에 투자하는 2026 픽셀라이프 실천자"
+    tip: "경험 수집의 꿀팁은 '미리 예약'이에요! 인기 팝업스토어·콘서트는 몇 시간 만에 마감되는 경우가 많아요. 알림 설정과 얼리버드 예약으로 원하는 경험을 놓치지 마세요.",
+    shareText: "나의 소비 유형은 ✈️ 경험 수집형! 물건보다 추억에 투자하는 사람"
   }
 };
 
@@ -135,24 +136,18 @@ export default function FeelconomyTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '필코노미 소비 유형 테스트 - 감정이 지갑을 여는 나의 소비 스타일 | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -170,11 +165,11 @@ export default function FeelconomyTest() {
     return (
       <div className="test-intro animate-in">
         <h1 className="intro-title">🛍️ 필코노미 소비 유형 테스트</h1>
-        <p className="intro-subtitle">기분이 지갑을 연다? 2026 최신 트렌드 '필코노미'로 나의 소비 심리 분석!</p>
+        <p className="intro-subtitle">기분이 지갑을 연다? '필코노미'로 보는 나의 소비 유형</p>
 
         <div className="intro-section">
           <h2>필코노미(Feelconomy)란?</h2>
-          <p>'필코노미'는 감정(Feel)과 경제(Economy)의 합성어로, 2026 트렌드코리아가 선정한 핵심 키워드예요. 기분이 좋을 때, 또는 기분이 나쁠 때 소비를 통해 감정을 조절하는 행동이 현대인의 주요 소비 패턴이 됐죠.</p>
+          <p>'필코노미'는 감정(Feel)과 경제(Economy)의 합성어로, 《트렌드 코리아 2026》이 소개하면서 널리 알려졌어요. 쓸모보다 그때의 기분을 따라 돈을 쓰는 모습을 가리켜요.</p>
           <p>"우울해서 빵 샀어", "오늘 고생했으니까 이거 하나만 살게", "기분 전환용으로 쇼핑했어" — 이런 말을 해본 적 있나요? 그게 바로 필코노미예요. 이 테스트로 나의 감정 소비 유형을 알고, 더 현명한 소비를 시작해보세요!</p>
         </div>
 
@@ -203,7 +198,7 @@ export default function FeelconomyTest() {
   return (
     <div className="test-wrapper animate-in">
       <h2 className="test-title">🛍️ 필코노미 소비 유형 테스트</h2>
-      <p className="test-subtitle">감정이 지갑을 여는 나만의 방식 · 2026 트렌드코리아 필코노미 특집</p>
+      <p className="test-subtitle">감정이 지갑을 여는 나만의 방식</p>
 
       {!showResult ? (
         <div className="test-card">

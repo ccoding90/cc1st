@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -135,24 +136,18 @@ export default function EmotionTypeTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '감정 루틴 유형 테스트 - 나의 감정 처리 방식은? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -170,12 +165,12 @@ export default function EmotionTypeTest() {
     return (
       <div className="test-intro animate-in">
         <h1 className="intro-title">💆 감정 루틴 유형 테스트</h1>
-        <p className="intro-subtitle">나는 감정을 어떻게 처리할까? 2026 메타센싱 트렌드로 나의 감정 관리 유형 진단</p>
+        <p className="intro-subtitle">나는 감정을 어떻게 처리할까? 메타센싱으로 보는 나의 감정 관리 유형</p>
 
         <div className="intro-section">
           <h2>메타센싱(Meta-Sensing)이란?</h2>
-          <p>'메타센싱'은 2026 트렌드코리아 핵심 키워드로, Z세대가 자신의 감정을 민감하게 포착하고 적극적으로 관리하는 태도를 말해요. AI가 효율을 담당하는 시대에, 인간만이 할 수 있는 '감정의 섬세한 처리'가 새로운 역량이 된 거예요.</p>
-          <p>심리학 연구에 따르면 감정 처리 방식은 크게 4가지 패턴으로 나뉩니다. 나의 패턴을 알면 스트레스 관리, 인간관계, 심리 건강 모두에 도움이 됩니다. 내가 어떻게 감정을 다루는지 알아보세요!</p>
+          <p>'메타센싱'은 지금 내가 어떤 감정을 느끼는지 알아차리고 다루는 태도를 가리키는 말로, 《트렌드 코리아 2026》이 소개했어요.</p>
+          <p>이 테스트는 감정을 다루는 모습을 CCGG가 네 가지로 나눠 본 거예요. 어느 쪽이 더 좋다는 뜻은 없어요. 내가 평소에 어떻게 하는지 돌아보는 시간으로 써 보세요.</p>
         </div>
 
         <div className="intro-section">
@@ -203,7 +198,7 @@ export default function EmotionTypeTest() {
   return (
     <div className="test-wrapper animate-in">
       <h2 className="test-title">💆 감정 루틴 유형 테스트</h2>
-      <p className="test-subtitle">나의 감정 관리 방식 · 2026 메타센싱 트렌드 특집</p>
+      <p className="test-subtitle">나의 감정 관리 방식</p>
 
       {!showResult ? (
         <div className="test-card">

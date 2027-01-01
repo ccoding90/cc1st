@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="새싹이 나무로 자라는 동안 글자 I가 E로 바뀐다">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4f6e9"/><stop offset="1" stop-color="#e8efff"/></linearGradient></defs>
+  <rect width="800" height="420" fill="url(#b)"/>
+  <circle cx="700" cy="70" r="110" fill="#fff" opacity=".45"/><circle cx="80" cy="370" r="130" fill="#fff" opacity=".4"/>
+  <rect y="350" width="800" height="70" fill="#b7dcc0"/>
+  <path d="M180 352v-80" stroke="#6b8f5a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M180 292q-40-34-66 4q34 26 66 -4zM180 292q40-34 66 4q-34 26-66 -4z" fill="#8ccf9c"/>
+  <path d="M390 352v-140" stroke="#6b8f5a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M390 232q-50-42-82 4q42 32 82 -4zM390 232q50-42 82 4q-42 32-82 -4z" fill="#5fb57c"/>
+  <path d="M390 290q-50-42-82 4q42 32 82 -4zM390 290q50-42 82 4q-42 32-82 -4z" fill="#5fb57c"/>
+  <path d="M610 352v-205" stroke="#6b8f5a" stroke-width="15" stroke-linecap="round"/>
+  <path d="M610 167q-60-51-99 4q51 39 99 -4zM610 167q60-51 99 4q-51 39-99 -4z" fill="#3e9a63"/>
+  <path d="M610 225q-60-51-99 4q51 39 99 -4zM610 225q60-51 99 4q-51 39-99 -4z" fill="#3e9a63"/>
+  <path d="M610 283q-60-51-99 4q51 39 99 -4zM610 283q60-51 99 4q-51 39-99 -4z" fill="#3e9a63"/>
+  <g font-family="sans-serif" font-size="46" font-weight="700" text-anchor="middle"><circle cx="180" cy="222" r="38" fill="#fff"/><text x="180" y="238" fill="#ff8a7a">I</text><circle cx="390" cy="160" r="38" fill="#fff"/><text x="390" y="176" fill="#f5b83d">?</text><circle cx="610" cy="92" r="38" fill="#fff"/><text x="610" y="108" fill="#5b9fe8">E</text></g>
+  <path d="M246 196l78-26m-22-8l24 8-15 20M456 130l88-26m-22-8l24 8-15 20" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

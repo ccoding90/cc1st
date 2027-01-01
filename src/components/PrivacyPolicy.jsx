@@ -1,9 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 export default function PrivacyPolicy() {
-  useEffect(() => {
-    document.title = 'CCGG 개인정보처리방침';
-  }, []);
 
   return (
     <div className="privacy-wrapper animate-in">
@@ -14,7 +11,7 @@ export default function PrivacyPolicy() {
         <h2>1. 수집하는 정보와 목적</h2>
         <p>CCGG(이하 "사이트")는 회원가입 없이 이용할 수 있으며, 아래 기능을 쓸 때 직접 입력한 정보만 저장합니다.</p>
         <ul>
-          <li><strong>제휴 문의:</strong> 이메일 주소, 문의 내용 — 문의 응대 및 답변 (처리 완료 후 6개월 보관)</li>
+          <li><strong>문의하기:</strong> 이메일 주소, 문의 내용 — 문의 응대 및 답변 (처리 완료 후 6개월 보관)</li>
           <li><strong>게시판·웹소설:</strong> 작성자명(선택), 작성한 글 — 게시물 표시</li>
           <li><strong>게임 랭킹:</strong> 닉네임, 점수 — 순위표 표시</li>
           <li><strong>스톤몬스터:</strong> 게임 내 이름, 진행 기록 — 이어하기 코드와 다른 이용자와의 대전</li>
@@ -56,7 +53,7 @@ export default function PrivacyPolicy() {
         <ul>
           <li><strong>Cloudflare:</strong> 사이트 호스팅</li>
           <li><strong>Google Firebase:</strong> 게시판·웹소설·게임 데이터 저장</li>
-          <li><strong>Formspree:</strong> 제휴 문의 접수</li>
+          <li><strong>Formspree:</strong> 문의 접수</li>
           <li><strong>Kakao:</strong> 카카오톡 공유</li>
           <li><strong>Google Fonts, Unsplash:</strong> 글꼴과 이미지 표시</li>
         </ul>
@@ -73,7 +70,7 @@ export default function PrivacyPolicy() {
       <div className="privacy-section">
         <h2>6. 게시판 이용</h2>
         <p>
-          게시물 삭제를 원하시면 제휴 문의 페이지로 요청해 주세요. 관리자가 확인 후 삭제합니다.
+          게시물 삭제를 원하시면 문의하기 페이지로 요청해 주세요. 관리자가 확인 후 삭제합니다.
           타인의 명예를 훼손하거나 개인정보를 포함하는 게시물은 사전 통보 없이 삭제될 수 있습니다.
         </p>
       </div>
@@ -81,7 +78,7 @@ export default function PrivacyPolicy() {
       <div className="privacy-section">
         <h2>7. 개인정보 문의</h2>
         <p>
-          개인정보와 관련한 문의사항은 제휴 문의 페이지를 통해 연락 주시기 바랍니다.
+          개인정보와 관련한 문의사항은 문의하기 페이지를 통해 연락 주시기 바랍니다.
         </p>
       </div>
 

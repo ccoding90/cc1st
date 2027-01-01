@@ -1,268 +1,164 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 글(/blog/<id> · /insight/<id> · /guide/<id>)은 빌드할 때 vite.config.js가 자동으로 더한다. /novel · /board는 글이 쌓이기 전까지 검색에서 뺀다 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- 메인: 이달의 테스트 허브 ('/'는 여기로 이동하므로 sitemap에서 제외) -->
+  <url>
+    <loc>https://cc1st.pages.dev/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
   <url>
     <loc>https://cc1st.pages.dev/trending</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-    <lastmod>2027-01-01</lastmod>
-  </url>
-  <!-- 2027년 1월 블로그 신규 -->
-  <url>
-    <loc>https://cc1st.pages.dev/blog/17</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/blog/18</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://cc1st.pages.dev/guide</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
-  <url>
-    <loc>https://cc1st.pages.dev/insight/401</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2027-01-01</lastmod>
-  </url>
-  <!-- 12월 신규 -->
-  <url>
-    <loc>https://cc1st.pages.dev/year-end-quiz-2026</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <!-- 10월 신규 테스트 -->
-  <url>
-    <loc>https://cc1st.pages.dev/trend-2027</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-10-22</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/halloween-type</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-10-22</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/boredom-test</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-10-22</lastmod>
-  </url>
-  <!-- 4~5월 테스트 (sitemap 누락분 추가) -->
-  <url>
-    <loc>https://cc1st.pages.dev/investment-type</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/gatsaeng-test</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/dating-style</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/travel-style</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/feelconomy-type</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/emotion-type</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <!-- 콘텐츠 (sitemap 누락분 추가) -->
   <url>
     <loc>https://cc1st.pages.dev/insight</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/novel</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-    <lastmod>2026-12-15</lastmod>
+    <loc>https://cc1st.pages.dev/blog</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
-  <!-- 기존 테스트 -->
+  <url>
+    <loc>https://cc1st.pages.dev/game-hub</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
   <url>
     <loc>https://cc1st.pages.dev/mbti</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://cc1st.pages.dev/celebrity</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
-  <!-- 신규 테스트 -->
   <url>
     <loc>https://cc1st.pages.dev/love-language</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-04-01</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/mental-age</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-04-01</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/kpop-fan</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-04-01</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://cc1st.pages.dev/color-test</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-04-01</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/mental-age</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/kpop-fan</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://cc1st.pages.dev/stress-type</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-04-01</lastmod>
-  </url>
-  <!-- 6월 월드컵 신규 -->
-  <url>
-    <loc>https://cc1st.pages.dev/goalkeeper-game</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-06-11</lastmod>
-  </url>
-  <!-- 게임 -->
-  <url>
-    <loc>https://cc1st.pages.dev/game-hub</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/three-jo-game</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-10-21</lastmod>
+    <loc>https://cc1st.pages.dev/investment-type</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/stone-monster-2</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-12-29</lastmod>
+    <loc>https://cc1st.pages.dev/gatsaeng-test</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/stone-monster</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-11-11</lastmod>
+    <loc>https://cc1st.pages.dev/dating-style</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/coffee-bet</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://cc1st.pages.dev/travel-style</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/qr</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://cc1st.pages.dev/feelconomy-type</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/mountain/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-10-26</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/fishing/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-12-04</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/stairs/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/report</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-10-22</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/bomb</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-11-07</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/ladder</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-11-07</lastmod>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/coffee-bet/bridge</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://cc1st.pages.dev/emotion-type</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://cc1st.pages.dev/soccer-type</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-06-11</lastmod>
-  </url>
-  <!-- 블로그 & 커뮤니티 -->
-  <url>
-    <loc>https://cc1st.pages.dev/blog</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://cc1st.pages.dev/board</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.6</priority>
+    <loc>https://cc1st.pages.dev/trend-2027</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
-  <!-- 정보 페이지 -->
+  <url>
+    <loc>https://cc1st.pages.dev/halloween-type</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/boredom-test</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/year-end-quiz-2026</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/stone-monster-2</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/stone-monster</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/bomb</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/ladder</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/bridge</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/report</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/mountain/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/fishing/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/stairs/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/coffee-bet/qr</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/three-jo-game</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/goalkeeper-game</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
   <url>
     <loc>https://cc1st.pages.dev/about</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://cc1st.pages.dev/privacy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://cc1st.pages.dev/inquiry</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/privacy</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
 </urlset>

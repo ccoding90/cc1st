@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -111,7 +112,7 @@ const RESULTS = {
     emoji: "⚖️",
     color: "#0095f6",
     keyword: "워라밸 · 현명한 선택 · 지속 가능한 삶",
-    description: "당신은 일과 휴식의 균형을 아는 현명한 갓생러입니다! 무리하지 않으면서도 중요한 것들을 챙기는 스타일이에요. 2026년 트렌드인 '지속 가능한 갓생'을 실천하고 있는 셈이죠. 완벽한 루틴보다 자신만의 페이스로 꾸준히 나아가는 것이 더 오래 갈 수 있는 방법임을 알고 있어요!",
+    description: "당신은 일과 휴식의 균형을 아는 현명한 갓생러입니다! 무리하지 않으면서도 중요한 것들을 챙기는 스타일이에요. '지속 가능한 갓생'을 실천하고 있는 셈이죠. 완벽한 루틴보다 자신만의 페이스로 꾸준히 나아가는 것이 더 오래 갈 수 있는 방법임을 알고 있어요!",
     strengths: ["워라밸 감각", "지속 가능한 실천력", "자기 이해도"],
     tip: "지금의 균형 감각이 최고의 무기예요! 딱 한 가지, 매일 30분씩 자신을 위한 루틴을 추가해보세요. 작은 변화가 큰 갓생의 시작입니다.",
     shareText: "나의 갓생 레벨은 ⚖️ 균형형 갓생러! 워라밸을 아는 현명한 삶 🌿"
@@ -135,24 +136,18 @@ export default function GatsaengTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '갓생 레벨 테스트 - 나는 얼마나 갓생살고 있을까? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -203,7 +198,7 @@ export default function GatsaengTest() {
   return (
     <div className="test-wrapper animate-in">
       <h2 className="test-title">🔥 갓생 레벨 테스트</h2>
-      <p className="test-subtitle">나는 얼마나 갓생살고 있을까? · 2026 MZ 트렌드</p>
+      <p className="test-subtitle">나는 얼마나 갓생살고 있을까?</p>
 
       {!showResult ? (
         <div className="test-card">

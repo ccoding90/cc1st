@@ -8,7 +8,7 @@
 
 ## 배포 구조
 - `main` 브랜치에 push → **Cloudflare Pages가 자동 빌드·배포** (`npm run build` → `dist/`)
-- SPA 라우팅은 `public/_redirects` (`/* /index.html 200`)가 처리
+- 주소마다 빌드 때 만든 HTML(`dist/<경로>.html`)이 응답한다. 없는 주소는 `404.html`(상태 404). `public/_redirects`에 `/* /index.html 200`을 다시 넣지 말 것 (없는 주소가 모두 홈 화면으로 보임)
 - `firebase.json`은 남아 있지만 Firebase Hosting은 쓰지 않음
 - 환경변수(`VITE_FIREBASE_*`, `VITE_KAKAO_JS_KEY`)는 Cloudflare Pages 설정에 있음. 로컬은 `.env.example`을 복사해 `.env`로 사용 (`.env`는 커밋 금지)
 
@@ -27,11 +27,14 @@ npm run build      # 배포와 같은 빌드 확인
 | `src/App.jsx` | 상단 메뉴, 전체 라우트, 푸터 |
 | `src/components/*Test.jsx` | 심리테스트 (테스트 1개 = 파일 1개) |
 | `src/components/ShareButtons.jsx` | 결과 공유 버튼 (카카오 / 링크 복사) |
-| `src/data/monthlyTests.js` | "이달의 테스트"(`/trending`, 메인) 목록 데이터 |
-| `src/data/insightPosts.js`, `blogPosts.js` | 인사이트·블로그 글 데이터 (글 1개 = 주소 1개, `/insight/<id>`, `/blog/<id>`) |
+| `src/components/HomePage.jsx` | 홈(`/`). 이달의 테스트·새 글·게임이 데이터에서 자동으로 바뀜. 맨 위 대표 게임·테스트는 `FEATURED`에서 바꿈 |
+| `src/data/testCatalog.js`, `gameCatalog.js` | 전체 테스트·게임 목록과 화면 아래 안내 글(결과 읽는 법, 질문, 이어 읽을 글) |
+| `src/data/scoring.js` | 테스트 채점(`pickTopType`). 유형마다 나오는 횟수가 달라도 공평하게 계산 |
+| `src/data/monthlyTests.js` | "이달의 테스트"(`/trending`) 목록 데이터 |
+| `src/data/insightPosts.js`, `blogPosts.js`, `guidePosts.js` | 인사이트·MBTI·가이드 글 데이터 (글 1개 = 주소 1개, `/insight/<id>`, `/blog/<id>`, `/guide/<id>`) |
 | `src/components/ArticleBlog.jsx` | 글 목록·본문 공통 화면 |
 | `src/data/adConfig.js`, `src/components/AdSlot.jsx` | 애드센스 광고 자리 설정과 컴포넌트 |
-| `src/components/TrendingTests.jsx` | 메인 화면 (`/` → `/trending`) |
+| `src/components/TrendingTests.jsx` | 이달의 테스트와 전체 테스트 목록 (`/trending`) |
 | `src/components/GameHub.jsx` 외 `*Game.jsx` | 게임 허브와 각 게임 |
 | `src/components/coffee/` | 커피내기 공통 로직 (`games.js`에 게임 등록) |
 | `src/components/stonemon/`, `threejo/` | 대형 게임 엔진 |
@@ -44,10 +47,12 @@ npm run build      # 배포와 같은 빌드 확인
 ## 새 심리테스트 추가 방법
 1. 기존 테스트 하나(예: `DatingStyleTest.jsx`, `BoredomTest.jsx`)를 복사해 `src/components/<이름>Test.jsx` 생성
    - 구조 유지: `QUESTIONS` 배열 → 결과 배열 → `started / currentQuestion / showResult` 상태로 시작→문항→결과
-   - `useEffect`에서 `document.title = '<테스트명> - <부제> | CCGG'`
+   - 결과 계산은 `pickTopType(점수, QUESTIONS, 마지막 답)`을 쓴다 (가장 많이 고른 유형을 그냥 고르면 절대 안 나오는 결과가 생길 수 있음)
+   - 제목은 `seoMeta.js`에서 자동으로 바뀌므로 `document.title`을 쓰지 않는다
    - 결과 화면에 `<ShareButtons shareText=... shareUrl=... testTitle=... />`
    - 맨 끝에 `{showResult && <AdSlot place="result" />}` (문항 화면에는 광고를 넣지 않음)
-2. `src/App.jsx`에 import와 라우트 추가: `<Route path="/<slug>" element={<div className="mbti-wrapper"><새Test /></div>} />`
+2. `src/App.jsx`의 `TEST_ROUTES`에 `['/<slug>', 새Test]` 추가 (`page(() => import(...))`로 불러옴)
+   - `src/data/testCatalog.js`에도 한 항목 추가 (홈·목록 카드와 테스트 아래 안내 글)
 3. `src/data/monthlyTests.js`의 해당 월(`'YYYY-MM'` 키, 없으면 맨 위에 새로 추가)에 카드 추가: `id, title, description, emoji, tags, path, isAvailable, isNew, searchRank`
 4. `src/data/seoMeta.js`에 `'/<slug>': ['<제목> | CCGG', '<설명>']` 추가 (주소별 title·canonical·OG의 원본)
 5. `public/sitemap.xml`에 새 URL 추가
@@ -59,7 +64,15 @@ npm run build      # 배포와 같은 빌드 확인
 - 화면 이동 시 `App.jsx`의 `SeoManager`가 같은 값으로 제목·메타를 갱신
 - 공유 이미지: `public/og-image.png` (원본 `tools/og-image/og-image.html`)
 
-- 글 페이지는 빌드 때 본문이 `<noscript>`로 들어가고, `sitemap.xml`에도 글 주소가 자동으로 추가됨. 새 글은 데이터 파일 맨 위에 추가만 하면 됨 (`id`는 겹치지 않게, 발행 후 변경 금지)
+- 모든 페이지는 빌드 때 화면을 미리 그려(`src/prerender.jsx`) HTML에 넣는다. 그래서 컴포넌트가 처음 그려질 때 `window`·`localStorage`·현재 시각에 따라 달라지는 내용을 쓰면 안 된다 (`useEffect` 안에서 쓸 것)
+- `/novel`·`/board`는 글이 거의 없어 검색 제외(noindex) 상태. 글이 쌓이면 `vite.config.js`의 `NOINDEX`에서 빼고 `sitemap.xml`에 추가
+- 글은 `sitemap.xml`에도 글 주소가 자동으로 추가됨. 새 글은 데이터 파일 맨 위에 추가만 하면 됨 (`id`는 겹치지 않게, 발행 후 변경 금지)
+
+## 글 쓰는 기준
+- 본문 문법: 빈 줄로 문단, `## 소제목`, `- 목록`, `1. 순서`, `> 강조`, `| 표 |` (`articleHtml.js`)
+- 연구·통계는 원문을 확인한 것만 쓰고 `refs`에 출처를 적는다. 확인하지 못한 숫자는 쓰지 않는다
+- 고치면 `updated` 날짜를 적는다. 이어서 해 볼 테스트·게임은 `cta`에 주소로 적는다
+- 없는 후기, 방문자 수, 전문가 자격을 지어내지 않는다. 1,500자보다 짧은 글은 올리지 않는다
 
 ## 광고 (Google AdSense)
 - 광고 자리: 글 본문 중간·끝(`article`), 심리테스트 결과 카드 아래(`result`)

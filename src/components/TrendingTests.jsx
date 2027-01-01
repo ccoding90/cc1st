@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MONTHLY_TESTS, getCurrentMonthKey, getMonthList } from '../data/monthlyTests';
+import { TESTS, TEST_GROUPS } from '../data/testCatalog';
+import { TestCard } from './TestGuide';
 
 export default function TrendingTests() {
   const monthList = getMonthList();
@@ -9,53 +11,16 @@ export default function TrendingTests() {
   // 현재 달 데이터가 있으면 현재 달, 없으면 가장 최신 달을 기본으로
   const defaultTab = MONTHLY_TESTS[currentMonthKey] ? currentMonthKey : monthList[0];
   const [activeTab, setActiveTab] = useState(defaultTab);
-
-  useEffect(() => {
-    document.title = '이달의 인기 테스트 - 매월 업데이트 | CCGG';
-  }, []);
-
   const activeData = MONTHLY_TESTS[activeTab];
+  // 아직 만들지 않은 테스트(isAvailable: false)는 빈 카드가 되므로 보여 주지 않는다
+  const tests = activeData.tests.filter((t) => t.isAvailable);
 
   return (
     <div className="trending-wrapper animate-in">
-      {/* 히어로 섹션 */}
-      <div className="hero-dark">
-        <div className="hero-emoji-row">
-          <span>🧠</span><span>💡</span><span>🔮</span><span>✨</span><span>🌟</span>
-        </div>
-        <h1 className="hero-heading">나는 어떤 사람일까요?</h1>
-        <p className="hero-sub">
-          심리 테스트로 나를 발견하는 시간.<br />
-          성격·연애·심리 나이까지 무료로 알아보세요.
-        </p>
-        <div className="hero-stats">
-          <div className="hero-stat">
-            <span className="hero-stat-num">10+</span>
-            <span className="hero-stat-label">무료 테스트</span>
-          </div>
-          <div className="hero-stat">
-            <span className="hero-stat-num">매월</span>
-            <span className="hero-stat-label">신규 업데이트</span>
-          </div>
-          <div className="hero-stat">
-            <span className="hero-stat-num">3분</span>
-            <span className="hero-stat-label">평균 소요시간</span>
-          </div>
-        </div>
-        <button className="hero-cta" onClick={() => document.getElementById('test-grid-section')?.scrollIntoView({ behavior: 'smooth' })}>
-          테스트 보러 가기 ↓
-        </button>
-      </div>
-
-      {/* 테스트 목록 헤더 */}
-      <div id="test-grid-section" className="trending-header">
-        <h2 className="trending-main-title">
-          📅 이달의 인기 테스트
-        </h2>
-        <p className="trending-main-desc">
-          매월 1일, 전월 기준 검색 상위 인기 테스트가 업데이트됩니다
-        </p>
-      </div>
+      <header className="page-head">
+        <h1>이달의 테스트</h1>
+        <p>달마다 그 계절에 어울리는 테스트를 골라 소개해요</p>
+      </header>
 
       {/* 월 탭 */}
       <div className="month-tabs">
@@ -63,6 +28,7 @@ export default function TrendingTests() {
           <button
             key={key}
             className={`month-tab ${activeTab === key ? 'active' : ''}`}
+            aria-pressed={activeTab === key}
             onClick={() => setActiveTab(key)}
           >
             {MONTHLY_TESTS[key].emoji} {MONTHLY_TESTS[key].label}
@@ -70,52 +36,41 @@ export default function TrendingTests() {
         ))}
       </div>
 
-      {/* 월별 설명 */}
       <p className="month-description">{activeData.description}</p>
 
-      {/* 테스트 카드 그리드 */}
       <div className="test-grid">
-        {activeData.tests.map((test, index) => (
+        {tests.map((test) => (
           <div key={test.id} className="trending-test-card">
-            {/* 순위 & 신규 뱃지 */}
             <div className="card-badges">
-              <span className="rank-badge">TOP {test.searchRank}</span>
-              {test.isNew && <span className="rank-badge new-badge">NEW</span>}
+              <span className="rank-badge">추천 {test.searchRank}</span>
+              {test.isNew && <span className="rank-badge new-badge">이달의 새 추천</span>}
             </div>
-
-            {/* 이모지 & 제목 */}
             <div className="test-card-emoji">{test.emoji}</div>
-            <h3 className="test-card-title">{test.title}</h3>
+            <h2 className="test-card-title">{test.title}</h2>
             <p className="test-card-desc">{test.description}</p>
-
-            {/* 태그 */}
             <div className="test-tags">
-              {test.tags.map((tag) => (
-                <span key={tag} className="test-tag">#{tag}</span>
-              ))}
+              {test.tags.map((tag) => <span key={tag} className="test-tag">#{tag}</span>)}
             </div>
-
-            {/* 버튼 */}
-            {test.isAvailable ? (
-              <Link className="btn-test" to={test.path}>
-                테스트 하기 →
-              </Link>
-            ) : (
-              <button className="btn-test btn-coming-soon" disabled>
-                준비 중 🔧
-              </button>
-            )}
+            <Link className="btn-test" to={test.path}>{test.path === '/coffee-bet' || test.path.includes('game') || test.path.includes('monster') ? '게임 하기' : '테스트 하기'} →</Link>
           </div>
         ))}
       </div>
 
-      {/* 하단 안내 */}
-      <div className="trending-footer-note">
-        <p>
-          💡 <strong>업데이트 기준:</strong> {activeData.basis || '전월 기준 구글 검색 상위권 (10대~40대 대상)'}
-        </p>
-        <p>매월 1일에 새로운 인기 테스트가 추가됩니다.</p>
-      </div>
+      <p className="trending-footer-note">
+        💡 <strong>고르는 기준:</strong> {activeData.basis || '그달의 계절과 행사, 검색 흐름을 참고해 골랐어요. 번호는 추천 순서예요.'}
+      </p>
+
+      <section className="home-section" id="all-tests">
+        <h2 className="section-title">전체 테스트 {TESTS.length}가지</h2>
+        {TEST_GROUPS.map((g) => (
+          <div key={g.id} className="test-group">
+            <h3>{g.emoji} {g.label}</h3>
+            <div className="mini-grid">
+              {TESTS.filter((t) => t.group === g.id).map((t) => <TestCard key={t.path} test={t} />)}
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

@@ -376,10 +376,10 @@ const MbtiTest = () => {
             </div>
           </div>
 
-          {/* 2026 연말 모드 (src/data/mbtiYearEnd.js) */}
+          {/* 연말·새해 모드 (src/data/mbtiYearEnd.js) */}
           <div style={{ background: '#f3f8f4', borderRadius: '14px', padding: '20px', marginBottom: '24px' }}>
             <h4 style={{ fontWeight: 800, fontSize: '1rem', margin: '0 0 16px', textAlign: 'center' }}>
-              🎄 {resKey}의 2026 연말 모드
+              🎊 {resKey}의 연말·새해 모드
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', textAlign: 'left' }}>
               {[
@@ -435,7 +435,7 @@ const MbtiTest = () => {
         <div className="intro-section">
           <h2>MBTI란 무엇인가?</h2>
           <p>MBTI(Myers-Briggs Type Indicator)는 심리학자 칼 구스타프 융의 심리 유형론을 바탕으로, 캐서린 쿡 브릭스와 이사벨 브릭스 마이어스 모녀가 개발한 성격 유형 지표입니다. 1940년대 처음 개발된 이후 꾸준히 연구·개선되어 오늘날 전 세계에서 가장 널리 사용되는 성격 유형 검사 중 하나가 되었습니다.</p>
-          <p>MBTI는 단순한 흥미 위주 테스트가 아닙니다. 자기 자신을 더 깊이 이해하고, 타인과의 차이를 받아들이며, 커리어·연애·대인관계에서 더 나은 선택을 할 수 있도록 돕는 실용적인 자기 이해 도구로 활용됩니다.</p>
+          <p>이 페이지의 테스트는 정식 MBTI® 검사가 아니라, 같은 네 가지 지표를 빌려 CCGG가 만든 20문항짜리 간이 테스트예요. 나를 설명하는 말을 찾고 친구와 이야기를 시작하는 용도로 가볍게 즐겨 주세요.</p>
         </div>
 
         <div className="intro-section">
@@ -467,9 +467,9 @@ const MbtiTest = () => {
         </div>
 
         <div className="intro-section">
-          <h2>🎄 2026 연말 업데이트</h2>
-          <p>문항을 12개에서 20개로 늘려 지표마다 5문항씩 살펴봐요. 송년회, 화제의 디저트, AI에게 질문하는 습관처럼 요즘 일상에서 고르기 쉬운 상황을 더했어요.</p>
-          <p>결과에는 유형별 '2026 연말 모드'가 새로 생겼어요. 송년회에서의 내 모습, AI를 쓰는 방식, 2027년을 위한 한 줄 처방까지 함께 확인해 보세요.</p>
+          <h2>🎊 2027년 새해판</h2>
+          <p>지표마다 5문항씩, 모두 20문항이에요. 홀수라서 지표마다 동점이 나오지 않아요. 송년회, 화제의 디저트, AI에게 질문하는 습관처럼 요즘 일상에서 고르기 쉬운 상황을 담았어요.</p>
+          <p>결과에는 유형별 강점과 약점, AI를 쓰는 방식, 2027년을 위한 한 줄 처방이 함께 나와요. 점수를 어떻게 계산하는지는 <Link to="/guide/mbti-scoring">채점 방식 안내</Link>에 모두 공개해 두었어요.</p>
         </div>
 
         <button className="btn-start" onClick={() => setStarted(true)}>

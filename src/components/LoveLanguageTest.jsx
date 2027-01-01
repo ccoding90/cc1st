@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -135,24 +136,18 @@ export default function LoveLanguageTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '러브 랭귀지 테스트 - 내가 사랑받는 방식은? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -165,8 +160,8 @@ export default function LoveLanguageTest() {
 
         <div className="intro-section">
           <h2>러브 랭귀지(Love Language)란?</h2>
-          <p>러브 랭귀지는 심리학자이자 결혼 상담가인 게리 채프먼(Gary Chapman) 박사가 1992년 저서 《5가지 사랑의 언어》에서 제안한 이론입니다. 그는 수십 년간 상담을 통해 사람마다 사랑을 표현하고 받아들이는 방식이 근본적으로 다르다는 것을 발견했습니다.</p>
-          <p>많은 커플이 서로를 충분히 사랑하면서도 갈등을 겪는 이유가 바로 여기에 있습니다. A는 B에게 매일 "사랑해"라고 말하지만, B는 말보다 함께 있는 시간을 더 소중히 여기기 때문에 충분히 사랑받는다고 느끼지 못합니다. 상대의 언어가 아닌 내 언어로만 사랑을 표현한다면, 아무리 노력해도 마음이 전달되지 않을 수 있습니다.</p>
+          <p>러브 랭귀지는 미국의 결혼 상담가 게리 채프먼(Gary Chapman)이 1992년 저서 《5가지 사랑의 언어》에서 소개한 생각입니다. 상담 경험을 바탕으로, 사람마다 사랑을 표현하고 받아들이는 방식이 다르다고 설명했습니다.</p>
+          <p>서로 사랑하면서도 서운해지는 장면을 떠올려 보세요. A는 B에게 매일 "사랑해"라고 말하지만, B는 말보다 함께 있는 시간을 더 소중히 여기기 때문에 충분히 사랑받는다고 느끼지 못합니다. 상대의 언어가 아닌 내 언어로만 사랑을 표현한다면, 아무리 노력해도 마음이 전달되지 않을 수 있습니다.</p>
         </div>
 
         <div className="intro-section">

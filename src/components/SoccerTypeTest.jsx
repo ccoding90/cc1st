@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
@@ -96,7 +97,7 @@ const RESULTS = {
     description: "당신은 팀의 에이스! 위기 상황에서도 결정적인 한 방을 만들어내는 공격수형이에요. 아이디어를 즉시 실행에 옮기는 추진력과 실패를 두려워하지 않는 승부사 기질이 최대 강점입니다. 손흥민처럼 어떤 상황에서도 목표를 향해 돌진하는 당신, 2026 월드컵 결정적 순간에 가장 빛날 유형이에요!",
     strengths: ["탁월한 결정력", "강한 추진력", "승부사 기질"],
     worldcup: "결정적 순간에 반드시 골을 터뜨린다! 팀의 에이스로 가장 중요한 한 방을 책임지는 타입.",
-    shareText: "나의 월드컵 포지션 유형은 ⚽ 에이스 공격수형 (손흥민 타입)! 결정적 한 방을 노리는 승부사"
+    shareText: "나의 축구 포지션 유형은 ⚽ 에이스 공격수형 (손흥민 타입)! 결정적 한 방을 노리는 승부사"
   },
   MIDFIELDER: {
     title: "전천후 미드필더형",
@@ -108,7 +109,7 @@ const RESULTS = {
     description: "당신은 팀의 중심! 공격과 수비를 연결하며 팀 전체의 리듬을 만드는 미드필더형이에요. 사람들을 연결하고 상황을 읽는 넓은 시야가 최대 강점입니다. 황희찬처럼 팀 전체를 위해 헌신하면서도 결정적인 순간엔 직접 해결하는 멀티플레이어, 그게 바로 당신이에요!",
     strengths: ["뛰어난 조율 능력", "넓은 시야", "상황 적응력"],
     worldcup: "공수 연결의 핵심! 팀 흐름을 만들고 결정적 순간에 도움과 득점을 동시에 기여하는 타입.",
-    shareText: "나의 월드컵 포지션 유형은 🌐 전천후 미드필더형 (황희찬 타입)! 팀의 심장이자 엔진"
+    shareText: "나의 축구 포지션 유형은 🌐 전천후 미드필더형 (황희찬 타입)! 팀의 심장이자 엔진"
   },
   DEFENDER: {
     title: "철벽 수비수형",
@@ -120,7 +121,7 @@ const RESULTS = {
     description: "당신은 팀의 방패! 위험을 미리 감지하고 철저하게 차단하는 수비수형이에요. 실수 후 원인을 분석하는 꼼꼼함과 팀을 지켜내는 강한 책임감이 강점입니다. 김민재처럼 상대의 공격을 원천봉쇄하며 팀의 기반을 만드는 당신, 2026 월드컵에서 팀이 실점하지 않는다면 그건 당신 덕분이에요!",
     strengths: ["철저한 분석력", "강한 책임감", "위기 관리 능력"],
     worldcup: "실점 제로의 철벽! 상대의 공격 패턴을 읽고 미리 차단하는 팀의 방파제 역할을 하는 타입.",
-    shareText: "나의 월드컵 포지션 유형은 🛡️ 철벽 수비수형 (김민재 타입)! 팀의 방패이자 든든한 기반"
+    shareText: "나의 축구 포지션 유형은 🛡️ 철벽 수비수형 (김민재 타입)! 팀의 방패이자 든든한 기반"
   },
   GOALKEEPER: {
     title: "수호신 골키퍼형",
@@ -132,7 +133,7 @@ const RESULTS = {
     description: "당신은 팀의 최후 보루! 어떤 압박에도 흔들리지 않는 집중력과 혼자서 상황을 책임지는 담대함이 강점이에요. 조현우처럼 결정적인 슈팅을 막아내며 팀 전체의 정신적 지주가 되는 타입입니다. 2026 월드컵 16강·8강에서 기적 같은 세이브로 팀을 살리는 영웅이 바로 당신이에요!",
     strengths: ["탁월한 집중력", "위기 상황 담대함", "정신적 리더십"],
     worldcup: "기적의 선방! 불리한 상황에서 오히려 더 강해지며 팀 전체를 지탱하는 정신적 지주 타입.",
-    shareText: "나의 월드컵 포지션 유형은 🧤 수호신 골키퍼형 (조현우 타입)! 기적의 선방으로 팀을 구하는 수호신"
+    shareText: "나의 축구 포지션 유형은 🧤 수호신 골키퍼형 (조현우 타입)! 기적의 선방으로 팀을 구하는 수호신"
   },
   COACH: {
     title: "전략가 감독형",
@@ -144,7 +145,7 @@ const RESULTS = {
     description: "당신은 팀의 두뇌! 상황을 분석하고 큰 그림을 그리는 전략가형이에요. 위기에서 판을 뒤집는 전술 변화와 팀 전체를 최적으로 이끄는 통찰력이 강점입니다. 2002 히딩크처럼 불가능해 보이는 상황에서 승리 공식을 찾아내는 전략의 달인이 바로 당신이에요! 4강도 꿈이 아닙니다.",
     strengths: ["전략적 통찰력", "냉철한 판단력", "팀 최적화 능력"],
     worldcup: "판을 뒤집는 감독! 불리한 상황에서도 전술로 승리를 만들어내며 팀 전체를 최고의 컨디션으로 이끄는 타입.",
-    shareText: "나의 월드컵 포지션 유형은 📋 전략가 감독형 (히딩크 타입)! 전술로 불가능을 가능으로 만드는 전략가"
+    shareText: "나의 축구 포지션 유형은 📋 전략가 감독형 (히딩크 타입)! 전술로 불가능을 가능으로 만드는 전략가"
   },
   SUPPORTER: {
     title: "열정 서포터형",
@@ -156,7 +157,7 @@ const RESULTS = {
     description: "당신은 팀의 에너지원! 경기장 밖에서도 팀의 사기를 높이는 열정적인 서포터형이에요. 함께 기뻐하고, 함께 슬퍼하며, 팀원들의 에너지를 끌어올리는 것이 특기입니다. 2026 월드컵에서 대한민국 응원전을 이끌며 선수들에게 날개를 달아주는 붉은악마처럼, 당신이 있으면 팀이 더 강해져요!",
     strengths: ["폭발적인 응원 에너지", "팀 결속력", "공동체 리더십"],
     worldcup: "12번째 선수! 응원 에너지로 선수들을 고무시키며 팀이 포기하려 할 때 기적을 만드는 서포터 타입.",
-    shareText: "나의 월드컵 포지션 유형은 📣 열정 서포터형 (붉은악마 타입)! 응원으로 기적을 만드는 열정의 상징"
+    shareText: "나의 축구 포지션 유형은 📣 열정 서포터형 (붉은악마 타입)! 응원으로 기적을 만드는 열정의 상징"
   }
 };
 
@@ -169,19 +170,13 @@ export default function SoccerTypeTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '나는 어떤 축구 포지션 유형? 2026 월드컵 테스트 | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      const topType = Object.keys(newScores).reduce((a, b) =>
-        newScores[a] >= newScores[b] ? a : b
-      );
+      const topType = pickTopType(newScores, QUESTIONS, type);
       setResult(RESULTS[topType]);
       setShowResult(true);
     }
@@ -200,12 +195,12 @@ export default function SoccerTypeTest() {
     return (
       <div className="test-intro animate-in">
         <h1 className="intro-title">⚽ 나는 어떤 축구 포지션 유형?</h1>
-        <p className="intro-subtitle">2026 FIFA 월드컵 특집! 10문항으로 알아보는 나의 포지션 유형</p>
+        <p className="intro-subtitle">10문항으로 알아보는 나의 포지션 유형</p>
 
         <div className="intro-section">
-          <h2>2026 FIFA 월드컵이 열렸다!</h2>
-          <p>2026년 6월, 미국·캐나다·멕시코에서 역대 최대 규모(48개국)의 FIFA 월드컵이 진행 중입니다. 대한민국도 출전하며 전 국민의 응원이 뜨겁게 달아오르고 있죠!</p>
-          <p>월드컵 시즌, 나는 어떤 포지션 유형일까요? 손흥민처럼 골을 향해 돌진하는 공격수형? 김민재처럼 철저하게 수비하는 수비수형? 아니면 팀을 이끄는 감독형? 10문항으로 알아보세요!</p>
+          <h2>포지션에는 성격이 보여요</h2>
+          <p>먼저 달려드는 사람, 뒤를 지키는 사람, 전체를 읽는 사람. 친구들과 일을 나눌 때도 저마다 맡게 되는 자리가 있어요. 이 테스트는 그 모습을 축구 포지션에 빗대어 보여 줘요.</p>
+          <p>나는 어떤 포지션 유형일까요? 손흥민처럼 골을 향해 돌진하는 공격수형? 김민재처럼 철저하게 수비하는 수비수형? 아니면 팀을 이끄는 감독형? 10문항으로 알아보세요!</p>
         </div>
 
         <div className="intro-section">
@@ -235,7 +230,7 @@ export default function SoccerTypeTest() {
   return (
     <div className="test-wrapper animate-in">
       <h2 className="test-title">⚽ 나는 어떤 축구 포지션 유형?</h2>
-      <p className="test-subtitle">2026 FIFA 월드컵 특집 · 6가지 포지션 유형 진단</p>
+      <p className="test-subtitle">6가지 포지션 유형</p>
 
       {!showResult ? (
         <div className="test-card">
@@ -259,7 +254,7 @@ export default function SoccerTypeTest() {
       ) : (
         <div className="result-card">
           <div className="result-emoji-big">{result.emoji}</div>
-          <h3 className="result-header">나의 월드컵 포지션 유형은</h3>
+          <h3 className="result-header">나의 축구 포지션 유형은</h3>
           <h2 className="result-type-title" style={{ color: result.color }}>
             {result.title}
           </h2>
@@ -277,12 +272,12 @@ export default function SoccerTypeTest() {
             </div>
           </div>
           <div className="result-tip-box">
-            <strong>⚽ 2026 월드컵에서 나의 역할</strong>
+            <strong>⚽ 월드컵을 볼 때 나의 역할</strong>
             <p>{result.worldcup}</p>
           </div>
           <div className="btn-group">
             <ShareButtons
-              shareText={`${result.shareText} - CCGG 2026 월드컵 포지션 테스트`}
+              shareText={`${result.shareText} - CCGG 축구 포지션 테스트`}
               shareUrl={window.location.href}
               testTitle="나는 어떤 축구 포지션 유형?"
             />

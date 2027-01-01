@@ -1,65 +1,63 @@
 import React, { useState } from 'react';
 
-const InquiryForm = () => {
-    const [lang, setLang] = useState('ko');
-
-    const t = {
-        en: {
-            title: "Affiliate Inquiry",
-            desc: "Interested in partnering with CCGG? Send us a message!",
-            emailLabel: "Your Email",
-            messageLabel: "Your Message",
-            send: "Send Message",
-            successMsg: "Thank you! Your message has been sent."
-        },
-        ko: {
-            title: "제휴 문의",
-            desc: "CCGG와 파트너가 되고 싶으신가요? 메시지를 남겨주세요!",
-            emailLabel: "이메일 주소",
-            messageLabel: "문의 내용",
-            send: "메시지 보내기",
-            successMsg: "감사합니다! 메시지가 성공적으로 전송되었습니다."
-        }
-    }[lang];
-
-    return (
-        <div className="inquiry-page animate-in">
-            <div className="lang-toggle-container" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginBottom: '16px' }}>
-                <button 
-                  className={`lang-btn ${lang === 'en' ? 'active' : ''}`} 
-                  onClick={() => setLang('en')}
-                  style={{ background: lang === 'en' ? 'var(--accent-color)' : 'transparent', color: lang === 'en' ? '#fff' : 'var(--text-main)', border: '1px solid var(--border)', borderRadius: '4px', padding: '4px 8px', fontSize: '0.8rem', cursor: 'pointer' }}
-                >EN</button>
-                <button 
-                  className={`lang-btn ${lang === 'ko' ? 'active' : ''}`} 
-                  onClick={() => setLang('ko')}
-                  style={{ background: lang === 'ko' ? 'var(--accent-color)' : 'transparent', color: lang === 'ko' ? '#fff' : 'var(--text-main)', border: '1px solid var(--border)', borderRadius: '4px', padding: '4px 8px', fontSize: '0.8rem', cursor: 'pointer' }}
-                >KO</button>
-            </div>
-            <div className="form-container">
-                <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-                    <h2 style={{ fontSize: '1.6rem', fontWeight: 800, margin: '0 0 10px 0' }}>{t.title}</h2>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>{t.desc}</p>
-                </div>
-                <form action="https://formspree.io/f/xwvwvbqz" method="POST">
-                    <div className="form-group">
-                        <label>{t.emailLabel}</label>
-                        <input type="email" name="email" required placeholder="example@email.com" />
-                    </div>
-                    <div className="form-group">
-                        <label>{t.messageLabel}</label>
-                        <textarea name="message" rows="8" required placeholder="문의하실 내용을 상세히 적어주세요..."></textarea>
-                    </div>
-                    <button type="submit" className="btn-primary" style={{ marginTop: '10px' }}>
-                        {t.send}
-                    </button>
-                </form>
-            </div>
-            <div style={{ textAlign: 'center', marginTop: '30px', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                <p>보내주신 문의는 담당자가 확인 후 영업일 기준 24시간 내에 답변드립니다.</p>
-            </div>
-        </div>
-    );
+// 문의하기(/inquiry). 내용은 Formspree를 거쳐 운영자 메일로 간다
+const TEXT = {
+  ko: {
+    title: '문의하기',
+    desc: '틀린 내용, 오류, 삭제 요청, 제휴 제안을 모두 여기로 보내 주세요.',
+    kind: '무엇에 관한 문의인가요?',
+    kinds: ['글·테스트의 틀린 내용', '게임·화면 오류', '개인정보·게시글 삭제 요청', '광고·제휴 제안', '그 밖의 이야기'],
+    email: '답장 받을 이메일',
+    message: '내용',
+    placeholder: '어느 페이지의 어떤 부분인지 함께 적어 주시면 더 빨리 확인할 수 있어요.',
+    send: '보내기',
+    note: '이메일 주소는 답장에만 써요. 비밀번호나 주민등록번호 같은 정보는 적지 마세요. 읽고 답이 필요한 내용에는 이메일로 답해 드려요.',
+  },
+  en: {
+    title: 'Contact us',
+    desc: 'Corrections, bug reports, removal requests and partnership ideas are all welcome here.',
+    kind: 'What is this about?',
+    kinds: ['A mistake in an article or test', 'A game or page error', 'Privacy or post removal', 'Advertising or partnership', 'Something else'],
+    email: 'Your email',
+    message: 'Message',
+    placeholder: 'Please tell us which page and which part you mean.',
+    send: 'Send',
+    note: 'We use your email only to reply. Please do not include passwords or ID numbers.',
+  },
 };
 
-export default InquiryForm;
+export default function InquiryForm() {
+  const [lang, setLang] = useState('ko');
+  const t = TEXT[lang];
+  return (
+    <div className="inquiry-page animate-in" lang={lang}>
+      <div className="lang-toggle">
+        {['ko', 'en'].map((l) => (
+          <button key={l} type="button" className={lang === l ? 'active' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+        ))}
+      </div>
+      <header className="page-head">
+        <h1>{t.title}</h1>
+        <p>{t.desc}</p>
+      </header>
+      <div className="form-container">
+        <form action="https://formspree.io/f/xwvwvbqz" method="POST">
+          <div className="form-group">
+            <label htmlFor="inq-kind">{t.kind}</label>
+            <select id="inq-kind" name="kind">{t.kinds.map((k) => <option key={k}>{k}</option>)}</select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="inq-email">{t.email}</label>
+            <input id="inq-email" type="email" name="email" required placeholder="example@email.com" autoComplete="email" />
+          </div>
+          <div className="form-group">
+            <label htmlFor="inq-message">{t.message}</label>
+            <textarea id="inq-message" name="message" rows="8" required placeholder={t.placeholder}></textarea>
+          </div>
+          <button type="submit" className="btn-primary">{t.send}</button>
+        </form>
+      </div>
+      <p className="inquiry-note">{t.note}</p>
+    </div>
+  );
+}

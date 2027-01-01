@@ -14,10 +14,6 @@ export default function YearEndQuiz() {
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
   const [relaxed, setRelaxed] = useState(false); // 시간 제한 없이 풀기
 
-  useEffect(() => {
-    document.title = '2026 트렌드 연말고사 - 올해의 검색어, 나는 몇 점? | CCGG';
-  }, []);
-
   const total = exam ? exam.length : 0;
   const finished = !!exam && index >= total;
   const answered = picks.length > index;
@@ -153,7 +149,7 @@ export default function YearEndQuiz() {
               testTitle={`2026 트렌드 연말고사 ${score}점`}
             />
             <button className="retry-btn" onClick={start}>새 문제로 재시험 🔄</button>
-            <Link to="/mbti" className="retry-btn" style={{ textDecoration: 'none', background: '#f0f4ff' }}>내 MBTI 연말 모드 보기 →</Link>
+            <Link to="/mbti" className="retry-btn" style={{ textDecoration: 'none', background: '#f0f4ff' }}>내 MBTI 연말·새해 모드 보기 →</Link>
           </div>
           <p style={{ fontSize: '0.76rem', color: '#999', lineHeight: 1.6, margin: '18px 0 0' }}>
             순위는 구글 '2026 올해의 검색어'(대한민국, 2026년 1월 1일~11월 23일 집계) 기준이에요.

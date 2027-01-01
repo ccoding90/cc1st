@@ -18,25 +18,21 @@ const celebrityResults = [
   {
     name: "차은우",
     emoji: "🌟",
-    image: "https://images.unsplash.com/photo-1594744803329-e583d7de0713?auto=format&fit=crop&q=80&w=400&h=400",
     reason: "당신은 따뜻하고 세심한 배려를 중요하게 생각하는군요! 만찢남 비주얼에 다정함까지 갖춘 '차은우' 스타일이 당신과 찰떡궁합입니다. 매일 심쿵하는 로맨틱한 데이트를 기대해 보세요! ✨"
   },
   {
     name: "제니 (JENNIE)",
     emoji: "🖤",
-    image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=400&h=400",
     reason: "당신은 트렌디하고 개성 있는 매력에 끌리는 타입! 힙하고 당당하면서도 귀여운 고양이 같은 매력을 가진 '제니' 스타일이 당신의 마음을 사로잡을 완벽한 이상형입니다. 🖤"
   },
   {
     name: "티모시 샬라메",
     emoji: "🎬",
-    image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=400&h=400",
     reason: "당신은 감수성이 풍부하고 깊은 대화를 나눌 수 있는 사람을 원하네요! 예술적인 영감과 몽환적인 분위기를 가진 '티모시 샬라메' 스타일과 깊은 교감을 나눌 수 있을 거예요. 🎬"
   },
   {
     name: "젠데이아",
     emoji: "⚡",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400&h=400",
     reason: "당신은 쿨하고 에너지 넘치는 관계를 선호하는군요! 언제나 자신감 넘치고 유쾌한 바이브를 뿜어내는 '젠데이아' 스타일과 함께라면 매일매일이 시트콤처럼 즐거울 거예요! ⚡"
   }
 ];
@@ -78,7 +74,7 @@ export default function CelebrityTest() {
 
         <div className="intro-section">
           <h2>이상형 테스트란?</h2>
-          <p>연애에서 끌리는 스타일, 애정 표현 방식, 데이트 취향, 갈등 해결 방법 등을 분석해 나와 가장 잘 맞는 이상형의 유형을 도출합니다. 단순한 외모 취향이 아닌, 관계의 방식과 가치관을 기반으로 매칭 결과를 제시합니다.</p>
+          <p>연애에서 끌리는 스타일, 애정 표현 방식, 데이트 취향, 갈등 해결 방법 등을 분석해 나와 가장 잘 맞는 이상형의 유형을 도출합니다. 외모 취향이 아니라 관계를 맺는 방식을 묻고, 두 가지 축(에너지 스타일, 감정 표현 방식)을 조합해 네 가지 분위기 가운데 하나를 보여 드려요.</p>
           <p>우리는 연애를 시작할 때 종종 "눈에 띄는 외모"나 "첫인상"에 집중하지만, 장기적으로 행복한 관계를 만드는 요소는 성격적 궁합과 소통 방식의 일치에 있습니다. 이 테스트는 당신의 연애 스타일과 가치관을 파악해, 어떤 유형의 이상형과 가장 잘 맞는지를 알려드립니다.</p>
         </div>
 
@@ -92,10 +88,6 @@ export default function CelebrityTest() {
             <div className="intro-card">
               <strong>감정 표현 방식 (F/T)</strong>
               <p>감성적이고 공감 넘치는 애정 표현을 원하는지, 실용적이고 든든한 파트너를 원하는지를 분석합니다.</p>
-            </div>
-            <div className="intro-card">
-              <strong>라이프스타일 (J/P)</strong>
-              <p>계획적이고 안정적인 관계를 선호하는지, 자유롭고 즉흥적인 만남을 즐기는지를 파악합니다.</p>
             </div>
           </div>
         </div>
@@ -133,8 +125,8 @@ export default function CelebrityTest() {
       ) : (
         <div className="result-card">
           <h3 className="result-header">당신의 완벽한 이상형은 바로...</h3>
-          <img src={matchedCeleb.image} alt={matchedCeleb.name} className="celeb-img" />
-          <h2 className="celeb-name">{matchedCeleb.name} {matchedCeleb.emoji}</h2>
+          <div className="celeb-emoji" aria-hidden="true">{matchedCeleb.emoji}</div>
+          <h2 className="celeb-name">{matchedCeleb.name} 스타일</h2>
           <p className="reason-text">{matchedCeleb.reason}</p>
           <ShareButtons
             shareText={`💘 나의 찰떡 연예인 이상형은 ${matchedCeleb.name}! - CCGG 이상형 테스트`}

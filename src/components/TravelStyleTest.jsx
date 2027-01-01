@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ShareButtons from './ShareButtons';
 import AdSlot from './AdSlot';
+import { pickTopType } from '../data/scoring';
 
 const QUESTIONS = [
   {
     id: 1,
-    text: "황금연휴 여행 계획, 언제쯤 세우나요? 📅",
+    text: "여행 계획, 언제쯤 세우나요? 📅",
     options: [
       { text: "📋 몇 달 전부터 숙소·항공·코스 완벽 예약!", type: "CULTURE" },
       { text: "🎲 연휴 직전이나 당일 즉흥적으로 결정", type: "ADVENTURE" }
@@ -93,9 +94,9 @@ const RESULTS = {
     keyword: "즉흥적 · 도전적 · 에너지 넘침",
     description: "당신은 여행에서 짜릿함과 새로운 도전을 찾는 액티브 탐험가예요! 계획보다는 현장에서 즉흥적으로 움직이며 예상치 못한 모험을 즐기죠. 2026 황금연휴엔 제주 올레길 트레킹, 강원도 래프팅, 해외라면 베트남 하롱베이 카약킹 같은 활동형 여행이 딱 맞아요! 에너지를 쏟아붓고 돌아오면 오히려 더 충전된 느낌이 드는 타입이에요.",
     strengths: ["즉흥 적응력", "높은 활동성", "현장 몰입감"],
-    tip: "짜릿함도 좋지만 황금연휴엔 조기 예약 필수! 인기 액티비티는 몇 주 전에 마감되는 경우가 많아요. 최소한 숙소와 주요 액티비티만 미리 잡아두면 즉흥의 자유도 함께 즐길 수 있답니다.",
+    tip: "짜릿함도 좋지만 연휴에는 일찍 예약하는 게 좋아요! 인기 액티비티는 몇 주 전에 마감되는 경우가 많아요. 최소한 숙소와 주요 액티비티만 미리 잡아두면 즉흥의 자유도 함께 즐길 수 있답니다.",
     spots: ["제주 한라산 등반", "강원 번지점프·래프팅", "경주 야간 자전거 투어"],
-    shareText: "나의 황금연휴 여행 스타일은 🧗 액티브 탐험형! 즉흥과 도전을 즐기는 여행가"
+    shareText: "나의 여행 스타일은 🧗 액티브 탐험형! 즉흥과 도전을 즐기는 여행가"
   },
   RELAX: {
     title: "완전 힐링형",
@@ -106,7 +107,7 @@ const RESULTS = {
     strengths: ["자기 돌봄 능력", "현재 몰입력", "회복 탄력성"],
     tip: "힐링 여행의 핵심은 '아무것도 안 해도 되는 허락'을 자신에게 주는 것이에요. 일정표 없이 그냥 느끼는 대로 움직여보세요. SNS도 잠깐 내려놓으면 진짜 휴식이 시작됩니다.",
     spots: ["충북 수안보 온천 리조트", "전남 담양 리조트 스테이", "일본 하코네 온천 료칸"],
-    shareText: "나의 황금연휴 여행 스타일은 🛋️ 완전 힐링형! 몸과 마음을 완전히 충전하는 여행가"
+    shareText: "나의 여행 스타일은 🛋️ 완전 힐링형! 몸과 마음을 완전히 충전하는 여행가"
   },
   CULTURE: {
     title: "문화 탐방형",
@@ -117,7 +118,7 @@ const RESULTS = {
     strengths: ["깊이 있는 탐구", "감수성", "풍부한 배경 지식"],
     tip: "문화 탐방 여행의 꿀팁은 '큐레이터 투어' 예약이에요! 혼자 보는 것보다 전문 해설과 함께하면 같은 장소가 전혀 다른 경험이 됩니다. 5월엔 특별 전시가 많으니 미리 체크해보세요.",
     spots: ["경주 야간 역사 투어", "전주 한옥마을 전통 체험", "서울 DDP 특별 전시"],
-    shareText: "나의 황금연휴 여행 스타일은 🏛️ 문화 탐방형! 역사와 예술을 찾아 떠나는 여행가"
+    shareText: "나의 여행 스타일은 🏛️ 문화 탐방형! 역사와 예술을 찾아 떠나는 여행가"
   },
   FOOD: {
     title: "미식 탐험형",
@@ -128,7 +129,7 @@ const RESULTS = {
     strengths: ["미식 안목", "지역 문화 이해", "열린 도전 정신"],
     tip: "미식 여행의 진짜 꿀팁은 '로컬이 가는 곳'을 찾는 것이에요! 관광객용 맛집보다 현지 주민들이 줄서는 골목 식당이 진짜입니다. 5월 황금연휴엔 예약 필수 음식점도 많으니 미리 예약해두세요.",
     spots: ["전주 남부시장 야시장", "부산 자갈치시장 회 코스", "강릉 커피거리 카페 투어"],
-    shareText: "나의 황금연휴 여행 스타일은 🍜 미식 탐험형! 먹방이 곧 여행인 미식가 여행자"
+    shareText: "나의 여행 스타일은 🍜 미식 탐험형! 먹방이 곧 여행인 미식가 여행자"
   }
 };
 
@@ -139,24 +140,18 @@ export default function TravelStyleTest() {
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    document.title = '황금연휴 여행 유형 테스트 - 나의 여행 스타일은? | CCGG';
-  }, []);
-
   const handleAnswer = (type) => {
     const newScores = { ...scores, [type]: scores[type] + 1 };
     setScores(newScores);
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      calculateResult(newScores);
+      calculateResult(newScores, type);
     }
   };
 
-  const calculateResult = (finalScores) => {
-    const topType = Object.keys(finalScores).reduce((a, b) =>
-      finalScores[a] >= finalScores[b] ? a : b
-    );
+  const calculateResult = (finalScores, lastType) => {
+    const topType = pickTopType(finalScores, QUESTIONS, lastType);
     setResult(RESULTS[topType]);
     setShowResult(true);
   };
@@ -173,13 +168,13 @@ export default function TravelStyleTest() {
   if (!started) {
     return (
       <div className="test-intro animate-in">
-        <h1 className="intro-title">🌏 황금연휴 여행 유형 테스트</h1>
-        <p className="intro-subtitle">5월 황금연휴, 나에게 딱 맞는 여행 스타일은? 10문항으로 알아보세요</p>
+        <h1 className="intro-title">🌏 여행 유형 테스트</h1>
+        <p className="intro-subtitle">나에게 딱 맞는 여행 스타일은? 10문항으로 알아보세요</p>
 
         <div className="intro-section">
           <h2>왜 여행 유형을 알아야 할까요?</h2>
-          <p>2026년 5월, 어린이날(5/5)과 연휴가 이어지는 황금연휴를 앞두고 많은 분들이 여행을 계획 중입니다. 하지만 함께 여행하는 사람들의 스타일이 다르면 오히려 스트레스가 될 수 있어요.</p>
-          <p>나의 여행 유형을 알면 나에게 맞는 목적지 선택, 동행자와의 갈등 예방, 그리고 진짜 내가 원하는 휴식을 찾을 수 있습니다. 2026 트렌드인 '픽셀라이프(Pixelated Life)' — 짧지만 강렬한 순간에 몰입하는 여행이 화두인 지금, 내 스타일을 알고 떠나세요!</p>
+          <p>같은 곳에 가도 누구는 새벽부터 걷고 싶고 누구는 늦잠을 자고 싶어요. 함께 가는 사람의 스타일을 모르고 떠나면 쉬러 간 여행이 오히려 스트레스가 될 수 있어요.</p>
+          <p>나의 여행 유형을 알면 나에게 맞는 목적지 선택, 동행자와의 갈등 예방, 그리고 진짜 내가 원하는 휴식을 찾을 수 있습니다. 떠나기 전에 내 스타일부터 가볍게 확인해 보세요!</p>
         </div>
 
         <div className="intro-section">
@@ -206,8 +201,8 @@ export default function TravelStyleTest() {
 
   return (
     <div className="test-wrapper animate-in">
-      <h2 className="test-title">🌏 황금연휴 여행 유형 테스트</h2>
-      <p className="test-subtitle">5월 황금연휴 여행 스타일 진단 · 2026 픽셀라이프 특집</p>
+      <h2 className="test-title">🌏 여행 유형 테스트</h2>
+      <p className="test-subtitle">나의 여행 스타일 알아보기</p>
 
       {!showResult ? (
         <div className="test-card">
@@ -231,7 +226,7 @@ export default function TravelStyleTest() {
       ) : (
         <div className="result-card">
           <div className="result-emoji-big">{result.emoji}</div>
-          <h3 className="result-header">나의 황금연휴 여행 유형은</h3>
+          <h3 className="result-header">나의 여행 유형은</h3>
           <h2 className="result-type-title" style={{ color: result.color }}>
             {result.title}
           </h2>
@@ -258,7 +253,7 @@ export default function TravelStyleTest() {
             <p>{result.tip}</p>
           </div>
           <div className="btn-group">
-            <ShareButtons shareText={`${result.shareText} - CCGG 황금연휴 여행 테스트`} shareUrl={window.location.href} testTitle="황금연휴 여행 유형 테스트 결과" />
+            <ShareButtons shareText={`${result.shareText} - CCGG 여행 테스트`} shareUrl={window.location.href} testTitle="여행 유형 테스트 결과" />
             <button className="retry-btn" onClick={handleRetry}>다시 하기 🔄</button>
           </div>
         </div>

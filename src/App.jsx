@@ -1,44 +1,71 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
+import React, { useEffect, Suspense, lazy } from 'react';
+import { Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
 import { getPageMeta } from './data/seoMeta';
-import MbtiTest from './components/MbtiTest';
-import InquiryForm from './components/InquiryForm';
-import Board from './components/Board';
-import MbtiBlog from './components/MbtiBlog';
-import InsightBlog from './components/InsightBlog';
-import CelebrityTest from './components/CelebrityTest';
+import { ARTICLE_META } from './data/articleIndex';
+import HomePage from './components/HomePage';
 import TrendingTests from './components/TrendingTests';
-import LoveLanguageTest from './components/LoveLanguageTest';
-import ColorTest from './components/ColorTest';
-import MentalAgeTest from './components/MentalAgeTest';
-import KpopFanTest from './components/KpopFanTest';
-import StressTypeTest from './components/StressTypeTest';
-import InvestmentTypeTest from './components/InvestmentTypeTest';
-import GatsaengTest from './components/GatsaengTest';
-import DatingStyleTest from './components/DatingStyleTest';
-import TravelStyleTest from './components/TravelStyleTest';
-import FeelconomyTest from './components/FeelconomyTest';
-import EmotionTypeTest from './components/EmotionTypeTest';
-import GoalkeeperGame from './components/GoalkeeperGame';
-import ThreeJoGame from './components/ThreeJoGame';
-import StoneMonsterGame from './components/StoneMonsterGame';
-import StoneMonster2Loader from './components/StoneMonster2Loader';
-import CoffeeBetGame from './components/CoffeeBetGame';
-import CoffeeGamePage from './components/CoffeeGamePage';
-import QrDuelGame from './components/QrDuelGame';
 import GameHub from './components/GameHub';
-import SoccerTypeTest from './components/SoccerTypeTest';
-import Trend2027Test from './components/Trend2027Test';
-import HalloweenTypeTest from './components/HalloweenTypeTest';
-import BoredomTest from './components/BoredomTest';
-import YearEndQuiz from './components/YearEndQuiz';
-import NovelPage from './components/NovelPage';
-import AboutPage from './components/AboutPage';
-import PrivacyPolicy from './components/PrivacyPolicy';
-import { ArticleDetail } from './components/ArticleBlog';
 import NotFound from './components/NotFound';
-import { INSIGHT_POSTS } from './data/insightPosts';
-import { BLOG_POSTS } from './data/blogPosts';
+import TestGuide from './components/TestGuide';
+import GameGuide, { CoffeeNote } from './components/GameGuide';
+import { loadPage } from './loadPage';
+
+// 홈·목록만 처음에 내려받고, 나머지 화면은 열 때 내려받는다 (첫 화면 속도)
+const page = (load) => lazy(() => loadPage(load));
+const MbtiTest = page(() => import('./components/MbtiTest'));
+const CelebrityTest = page(() => import('./components/CelebrityTest'));
+const LoveLanguageTest = page(() => import('./components/LoveLanguageTest'));
+const ColorTest = page(() => import('./components/ColorTest'));
+const MentalAgeTest = page(() => import('./components/MentalAgeTest'));
+const KpopFanTest = page(() => import('./components/KpopFanTest'));
+const StressTypeTest = page(() => import('./components/StressTypeTest'));
+const InvestmentTypeTest = page(() => import('./components/InvestmentTypeTest'));
+const GatsaengTest = page(() => import('./components/GatsaengTest'));
+const DatingStyleTest = page(() => import('./components/DatingStyleTest'));
+const TravelStyleTest = page(() => import('./components/TravelStyleTest'));
+const FeelconomyTest = page(() => import('./components/FeelconomyTest'));
+const EmotionTypeTest = page(() => import('./components/EmotionTypeTest'));
+const SoccerTypeTest = page(() => import('./components/SoccerTypeTest'));
+const Trend2027Test = page(() => import('./components/Trend2027Test'));
+const HalloweenTypeTest = page(() => import('./components/HalloweenTypeTest'));
+const BoredomTest = page(() => import('./components/BoredomTest'));
+const YearEndQuiz = page(() => import('./components/YearEndQuiz'));
+const GoalkeeperGame = page(() => import('./components/GoalkeeperGame'));
+const ThreeJoGame = page(() => import('./components/ThreeJoGame'));
+const StoneMonsterGame = page(() => import('./components/StoneMonsterGame'));
+const StoneMonster2Loader = page(() => import('./components/StoneMonster2Loader'));
+const CoffeeBetGame = page(() => import('./components/CoffeeBetGame'));
+const CoffeeGamePage = page(() => import('./components/CoffeeGamePage'));
+const QrDuelGame = page(() => import('./components/QrDuelGame'));
+const MbtiBlog = page(() => import('./components/MbtiBlog'));
+const InsightBlog = page(() => import('./components/InsightBlog'));
+const GuideList = page(() => import('./components/GuideList'));
+const BlogDetail = page(() => import('./components/BlogDetail'));
+const InsightDetail = page(() => import('./components/InsightDetail'));
+const GuideDetail = page(() => import('./components/GuideDetail'));
+const NovelPage = page(() => import('./components/NovelPage'));
+const Board = page(() => import('./components/Board'));
+const InquiryForm = page(() => import('./components/InquiryForm'));
+const AboutPage = page(() => import('./components/AboutPage'));
+const PrivacyPolicy = page(() => import('./components/PrivacyPolicy'));
+
+// 심리테스트: 주소 · 화면 · 바깥 틀
+const TEST_ROUTES = [
+  ['/mbti', MbtiTest], ['/celebrity', CelebrityTest, 'celeb-wrapper'], ['/love-language', LoveLanguageTest], ['/color-test', ColorTest],
+  ['/mental-age', MentalAgeTest], ['/kpop-fan', KpopFanTest], ['/stress-type', StressTypeTest], ['/investment-type', InvestmentTypeTest],
+  ['/gatsaeng-test', GatsaengTest], ['/dating-style', DatingStyleTest], ['/travel-style', TravelStyleTest], ['/feelconomy-type', FeelconomyTest],
+  ['/emotion-type', EmotionTypeTest], ['/soccer-type', SoccerTypeTest], ['/trend-2027', Trend2027Test], ['/halloween-type', HalloweenTypeTest],
+  ['/boredom-test', BoredomTest], ['/year-end-quiz-2026', YearEndQuiz],
+];
+
+// 게임: 화면 아래에 게임 안내(GameGuide)가 붙는다
+const GAME_ROUTES = [
+  ['/goalkeeper-game', GoalkeeperGame], ['/three-jo-game', ThreeJoGame], ['/stone-monster', StoneMonsterGame],
+  ['/stone-monster-2', StoneMonster2Loader], ['/coffee-bet', CoffeeBetGame],
+];
+
+// 넓게 쓰는 화면 (나머지는 600px)
+const WIDE = /^\/($|trending|game-hub|(blog|insight|guide)$)/;
 
 // 화면 이동 시 제목 · description · canonical · OG를 현재 페이지 정보로 갱신 (src/data/seoMeta.js)
 const setTag = (selector, attr, value) => {
@@ -49,8 +76,8 @@ const setTag = (selector, attr, value) => {
 const SeoManager = () => {
   const { pathname } = useLocation();
   useEffect(() => {
-    const meta = getPageMeta(pathname);
-    if (!meta) return;
+    const meta = getPageMeta(pathname, ARTICLE_META);
+    if (!meta) { document.title = '페이지를 찾을 수 없어요 | CCGG'; return; }
     document.title = meta.title;
     setTag('meta[name="description"]', 'content', meta.description);
     setTag('link[rel="canonical"]', 'href', meta.url);
@@ -63,92 +90,91 @@ const SeoManager = () => {
   return null;
 };
 
+// 다른 화면으로 옮겨 가면 맨 위부터 보여 준다 (#주소가 있으면 그 자리로)
+const ScrollManager = () => {
+  const { pathname, hash } = useLocation();
+  const first = React.useRef(true);
+  useEffect(() => {
+    if (hash) { document.getElementById(hash.slice(1))?.scrollIntoView(); return; }
+    if (first.current) { first.current = false; return; }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+};
+
+const NAV = [
+  ['/trending', '테스트'], ['/game-hub', '게임'], ['/blog', 'MBTI'], ['/insight', '인사이트'], ['/guide', '가이드'], ['/about', '소개'],
+];
+
+const Wrap = ({ as, children }) => <div className={as}>{children}</div>;
+const Loading = () => <p className="page-loading" role="status">불러오는 중이에요…</p>;
+
+// 라우터는 main.jsx(브라우저)와 prerender.jsx(빌드)에서 감싼다
 const App = () => {
+  const { pathname } = useLocation();
   return (
-    <Router>
+    <>
       <SeoManager />
+      <ScrollManager />
       <div className="app-container">
-        <nav className="navbar">
-          <Link to="/" className="nav-brand" style={{ textDecoration: 'none' }}>CCGG</Link>
+        <a href="#main" className="skip-link">본문으로 건너뛰기</a>
+        <nav className="navbar" aria-label="주 메뉴">
+          <Link to="/" className="nav-brand">CCGG</Link>
           <div className="nav-links">
-            <NavLink to="/trending" className={({ isActive }) => isActive ? "nav-item active nav-highlight" : "nav-item nav-highlight"}>🔥 이달의 테스트</NavLink>
-            <NavLink to="/mbti" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>MBTI</NavLink>
-            <NavLink to="/celebrity" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>이상형</NavLink>
-            <NavLink to="/blog" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>블로그</NavLink>
-            <NavLink to="/insight" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>인사이트</NavLink>
-            <NavLink to="/novel" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>웹소설</NavLink>
-            <NavLink to="/game-hub" className={({ isActive }) => isActive ? "nav-item active nav-highlight" : "nav-item nav-highlight"}>⚽ 게임</NavLink>
-            <NavLink to="/board" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>게시판</NavLink>
-            <NavLink to="/inquiry" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>제휴 문의</NavLink>
+            {NAV.map(([to, label]) => (
+              <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>{label}</NavLink>
+            ))}
           </div>
         </nav>
 
-        <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Navigate to="/trending" replace />} />
-            {/* 이달의 테스트 허브 */}
-            <Route path="/trending" element={<div className="trending-page-wrapper"><TrendingTests /></div>} />
-            {/* 기존 테스트 */}
-            <Route path="/mbti" element={<div className="mbti-wrapper"><MbtiTest /></div>} />
-            <Route path="/celebrity" element={<div className="celeb-wrapper"><CelebrityTest /></div>} />
-            {/* 신규 테스트 */}
-            <Route path="/love-language" element={<div className="mbti-wrapper"><LoveLanguageTest /></div>} />
-            <Route path="/color-test" element={<div className="mbti-wrapper"><ColorTest /></div>} />
-            <Route path="/mental-age" element={<div className="mbti-wrapper"><MentalAgeTest /></div>} />
-            <Route path="/kpop-fan" element={<div className="mbti-wrapper"><KpopFanTest /></div>} />
-            <Route path="/stress-type" element={<div className="mbti-wrapper"><StressTypeTest /></div>} />
-            {/* 4월 신규 테스트 */}
-            <Route path="/investment-type" element={<div className="mbti-wrapper"><InvestmentTypeTest /></div>} />
-            <Route path="/gatsaeng-test" element={<div className="mbti-wrapper"><GatsaengTest /></div>} />
-            <Route path="/dating-style" element={<div className="mbti-wrapper"><DatingStyleTest /></div>} />
-            {/* 6월 신규 - 게임 허브 */}
-            <Route path="/game-hub" element={<GameHub />} />
-            <Route path="/goalkeeper-game" element={<GoalkeeperGame />} />
-            <Route path="/three-jo-game" element={<ThreeJoGame />} />
-            <Route path="/stone-monster" element={<StoneMonsterGame />} />
-            <Route path="/stone-monster-2" element={<StoneMonster2Loader />} />
-            <Route path="/coffee-bet" element={<CoffeeBetGame />} />
-            <Route path="/coffee-bet/qr" element={<QrDuelGame />} />
-            <Route path="/coffee-bet/:gameId" element={<CoffeeGamePage />} />
-            <Route path="/dodge-game" element={<Navigate to="/game-hub" replace />} />
-            <Route path="/soccer-type" element={<div className="mbti-wrapper"><SoccerTypeTest /></div>} />
-            {/* 5월 신규 테스트 */}
-            <Route path="/travel-style" element={<div className="mbti-wrapper"><TravelStyleTest /></div>} />
-            <Route path="/feelconomy-type" element={<div className="mbti-wrapper"><FeelconomyTest /></div>} />
-            <Route path="/emotion-type" element={<div className="mbti-wrapper"><EmotionTypeTest /></div>} />
-            {/* 10월 신규 테스트 */}
-            <Route path="/trend-2027" element={<div className="mbti-wrapper"><Trend2027Test /></div>} />
-            <Route path="/halloween-type" element={<div className="mbti-wrapper"><HalloweenTypeTest /></div>} />
-            <Route path="/boredom-test" element={<div className="mbti-wrapper"><BoredomTest /></div>} />
-            {/* 12월 신규 - 연말 퀴즈 */}
-            <Route path="/year-end-quiz-2026" element={<div className="mbti-wrapper"><YearEndQuiz /></div>} />
-            {/* 블로그 & 커뮤니티 */}
-            <Route path="/blog" element={<div className="blog-wrapper"><MbtiBlog /></div>} />
-            <Route path="/blog/:postId" element={<div className="blog-wrapper"><ArticleDetail posts={BLOG_POSTS} basePath="/blog" /></div>} />
-            <Route path="/insight" element={<div className="blog-wrapper"><InsightBlog /></div>} />
-            <Route path="/insight/:postId" element={<div className="blog-wrapper"><ArticleDetail posts={INSIGHT_POSTS} basePath="/insight" /></div>} />
-            <Route path="/novel" element={<div className="feed-wrapper"><NovelPage /></div>} />
-            <Route path="/board" element={<div className="feed-wrapper"><Board /></div>} />
-            <Route path="/inquiry" element={<div className="contact-wrapper"><InquiryForm /></div>} />
-            {/* 정보 페이지 */}
-            <Route path="/about" element={<div className="info-wrapper"><AboutPage /></div>} />
-            <Route path="/privacy" element={<div className="info-wrapper"><PrivacyPolicy /></div>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+        <main id="main" className={WIDE.test(pathname) ? 'main-content wide' : 'main-content'}>
+          <Suspense fallback={<Loading />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/trending" element={<TrendingTests />} />
+              {TEST_ROUTES.map(([path, Test, wrapper = 'mbti-wrapper']) => (
+                <Route key={path} path={path} element={<><Wrap as={wrapper}><Test /></Wrap><TestGuide path={path} /></>} />
+              ))}
+              {/* 게임 */}
+              <Route path="/game-hub" element={<GameHub />} />
+              {GAME_ROUTES.map(([path, Game]) => (
+                <Route key={path} path={path} element={<><Suspense fallback={<Loading />}><Game /></Suspense><GameGuide path={path} /></>} />
+              ))}
+              <Route path="/coffee-bet/qr" element={<><QrDuelGame /><CoffeeNote id="qr" /></>} />
+              <Route path="/coffee-bet/:gameId" element={<><CoffeeGamePage /><CoffeeNote /></>} />
+              <Route path="/dodge-game" element={<Navigate to="/game-hub" replace />} />
+              {/* 글 */}
+              <Route path="/blog" element={<MbtiBlog />} />
+              <Route path="/blog/:postId" element={<BlogDetail />} />
+              <Route path="/insight" element={<InsightBlog />} />
+              <Route path="/insight/:postId" element={<InsightDetail />} />
+              <Route path="/guide" element={<GuideList />} />
+              <Route path="/guide/:postId" element={<GuideDetail />} />
+              {/* 커뮤니티 · 정보 */}
+              <Route path="/novel" element={<Wrap as="feed-wrapper"><NovelPage /></Wrap>} />
+              <Route path="/board" element={<Wrap as="feed-wrapper"><Board /></Wrap>} />
+              <Route path="/inquiry" element={<Wrap as="contact-wrapper"><InquiryForm /></Wrap>} />
+              <Route path="/about" element={<Wrap as="info-wrapper"><AboutPage /></Wrap>} />
+              <Route path="/privacy" element={<Wrap as="info-wrapper"><PrivacyPolicy /></Wrap>} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </main>
 
         <footer className="app-footer">
           <div className="footer-links">
             <Link to="/about">소개</Link>
-            <Link to="/privacy">개인정보처리방침</Link>
+            <Link to="/about#how">콘텐츠 기준</Link>
+            <Link to="/board">게시판</Link>
             <Link to="/inquiry">문의하기</Link>
+            <Link to="/privacy">개인정보처리방침</Link>
             <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">광고 설정</a>
           </div>
-          <p>© 2027 CCGG • All rights reserved</p>
-          <p className="footer-disclaimer">본 사이트의 테스트 결과는 참고용이며 전문적인 심리 진단을 대체하지 않습니다.</p>
+          <p>© 2027 CCGG</p>
+          <p className="footer-disclaimer">테스트 결과는 재미와 자기 이해를 위한 참고용이며 전문적인 심리 진단을 대신하지 않아요.</p>
         </footer>
       </div>
-    </Router>
+    </>
   );
 };
 
