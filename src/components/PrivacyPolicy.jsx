@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
   return (
     <div className="privacy-wrapper animate-in">
       <h1 className="privacy-title">개인정보처리방침</h1>
-      <p className="privacy-date">최종 업데이트: 2026년 12월 24일</p>
+      <p className="privacy-date">최종 업데이트: 2027년 1월 1일</p>
 
       <div className="privacy-section">
         <h2>1. 수집하는 정보와 목적</h2>

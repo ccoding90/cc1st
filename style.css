@@ -453,6 +453,26 @@ body {
 .share-btn-copy:active { transform: scale(0.98); }
 .share-btn-copy.copied { background: #e8f5e9; border-color: #a5d6a7; color: #2e7d32; }
 
+.share-btn-twitter {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.share-btn-twitter:hover { background: #222; }
+.share-btn-twitter:active { transform: scale(0.98); }
+
 /* =====================================================
    반응형 조정
    ===================================================== */
@@ -460,7 +480,7 @@ body {
   .hero-heading { font-size: 1.55rem; }
   .hero-dark { padding: 36px 20px 32px; }
   .hero-stats { gap: 16px; }
-  .share-btn-kakao, .share-btn-copy { font-size: 0.88rem; padding: 13px 8px; }
+  .share-btn-kakao, .share-btn-copy, .share-btn-twitter { font-size: 0.88rem; padding: 13px 8px; }
 }
 
 /* --- 애드센스 광고 자리 (src/components/AdSlot.jsx) --- */

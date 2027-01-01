@@ -51,17 +51,39 @@ export default function AboutPage() {
       </div>
 
       <div className="about-section">
-        <h2>📋 제공 중인 테스트</h2>
+        <h2>🧠 심리 테스트</h2>
         <ul className="about-test-list">
-          <li><Link to="/insight">심리 인사이트 블로그</Link> — 러브 랭귀지·색채 심리·투자 심리학 등 심층 아티클</li>
-          <li><Link to="/mbti">MBTI 성격 유형 테스트</Link> — 16가지 성격 유형으로 나를 알아보세요</li>
-          <li><Link to="/year-end-quiz-2026">2026 트렌드 연말고사</Link> — 올해의 검색어로 풀어 보는 10문제 연말 퀴즈</li>
-          <li><Link to="/celebrity">연예인 이상형 테스트</Link> — 나와 찰떡인 연예인 이상형을 알아보세요</li>
-          <li><Link to="/love-language">러브 랭귀지 테스트</Link> — 내가 사랑을 표현하고 받는 방식을 알아보세요</li>
-          <li><Link to="/mental-age">심리 나이 테스트</Link> — 당신의 심리적 나이는 몇 살일까요?</li>
-          <li><Link to="/kpop-fan">K-POP 팬 유형 테스트</Link> — 나는 어떤 스타일의 팬일까요?</li>
+          <li><Link to="/mbti">MBTI 성격 유형 테스트</Link> — 20문항으로 16가지 성격 유형과 2027년 한 줄 처방까지</li>
+          <li><Link to="/love-language">러브 랭귀지 테스트</Link> — 5가지 사랑의 언어로 내가 사랑받는 방식 알아보기</li>
           <li><Link to="/color-test">색깔 심리 테스트</Link> — 내 성격을 색깔로 표현한다면?</li>
-          <li><Link to="/stress-type">스트레스 대처 유형 테스트</Link> — 나의 스트레스 해소 방법은?</li>
+          <li><Link to="/mental-age">심리 나이 테스트</Link> — 당신의 마음 나이는 몇 살일까요?</li>
+          <li><Link to="/kpop-fan">K-POP 팬 유형 테스트</Link> — 나는 어떤 스타일의 팬일까요?</li>
+          <li><Link to="/stress-type">스트레스 대처 유형 테스트</Link> — 폭발형? 잠수형? 먹방형?</li>
+          <li><Link to="/trend-2027">트렌드 코리아 2027 유형 테스트</Link> — 라이프 ROI·해봄경제·안목자본·휴먼엣지 유형</li>
+          <li><Link to="/boredom-test">가을 권태 지수 테스트</Link> — 나의 권태 레벨 0~20점 진단</li>
+          <li><Link to="/dating-style">연애 리얼리티 유형 테스트</Link> — 로맨티스트·전략가·직진형·관찰형</li>
+          <li><Link to="/celebrity">연예인 이상형 테스트</Link> — 나와 찰떡인 연예인 이상형</li>
+          <li><Link to="/travel-style">여행 유형 테스트</Link> — 탐험형·힐링형·문화형·미식형</li>
+          <li><Link to="/emotion-type">감정 루틴 유형 테스트</Link> — 나의 감정 관리 패턴 진단</li>
+          <li><Link to="/investment-type">주식 투자 유형 테스트</Link> — 성장주·가치투자·ETF·트렌드형</li>
+          <li><Link to="/gatsaeng-test">갓생 레벨 테스트</Link> — MZ 최고 트렌드 갓생 지수 체크</li>
+        </ul>
+      </div>
+
+      <div className="about-section">
+        <h2>🎮 미니게임</h2>
+        <ul className="about-test-list">
+          <li><Link to="/coffee-bet">점심 커피내기 게임</Link> — 사다리·시한폭탄·낚시왕·QR 진검승부 등 8종</li>
+          <li><Link to="/stone-monster-2">스톤몬스터2</Link> — 150종 도트 몬스터와 함께하는 도트 액션 모험</li>
+          <li><Link to="/game-hub">게임 센터</Link> — 쓰리조 챌린지·골키퍼 챌린지 등 전체 게임 목록</li>
+        </ul>
+      </div>
+
+      <div className="about-section">
+        <h2>✍️ 블로그 & 인사이트</h2>
+        <ul className="about-test-list">
+          <li><Link to="/blog">MBTI 블로그</Link> — MBTI 유형별 연애·직장·명절 생존법 등 실용 아티클</li>
+          <li><Link to="/insight">심리 인사이트</Link> — 러브 랭귀지·새해 결심 심리학·트렌드 심층 분석</li>
         </ul>
       </div>
 

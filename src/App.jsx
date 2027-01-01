@@ -144,7 +144,7 @@ const App = () => {
             <Link to="/inquiry">문의하기</Link>
             <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">광고 설정</a>
           </div>
-          <p>© 2026 CCGG • All rights reserved</p>
+          <p>© 2027 CCGG • All rights reserved</p>
           <p className="footer-disclaimer">본 사이트의 테스트 결과는 참고용이며 전문적인 심리 진단을 대체하지 않습니다.</p>
         </footer>
       </div>

@@ -46,6 +46,12 @@ export default function ShareButtons({ shareText, shareUrl, testTitle }) {
     }
   };
 
+  const handleTwitter = () => {
+    const tweetText = shareText ? `${shareText} #CCGG #심리테스트` : `${testTitle || '심리테스트'} 결과 #CCGG #심리테스트`;
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(url)}`;
+    window.open(twitterUrl, '_blank', 'noopener,noreferrer,width=550,height=450');
+  };
+
   return (
     <div className="share-row">
       <button className="share-btn-kakao" onClick={handleKakao}>
@@ -55,6 +61,14 @@ export default function ShareButtons({ shareText, shareUrl, testTitle }) {
           </svg>
         </span>
         카카오톡 공유
+      </button>
+      <button className="share-btn-twitter" onClick={handleTwitter} title="X(트위터)에 공유">
+        <span className="share-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </span>
+        X 공유
       </button>
       <button className={`share-btn-copy ${copied ? 'copied' : ''}`} onClick={handleCopy}>
         {copied ? '✅ 복사됨!' : '🔗 링크 복사'}

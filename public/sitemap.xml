@@ -5,7 +5,26 @@
     <loc>https://cc1st.pages.dev/trending</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <!-- 2027년 1월 블로그 신규 -->
+  <url>
+    <loc>https://cc1st.pages.dev/blog/17</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/blog/18</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://cc1st.pages.dev/insight/401</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <!-- 12월 신규 -->
   <url>
